@@ -1,0 +1,57 @@
+---
+const groups = [
+  {
+    title: 'Programming Languages',
+    items: ['JavaScript', 'TypeScript', 'PHP', 'Python', 'C#', 'SQL'],
+  },
+  {
+    title: 'Frontend',
+    items: ['React', 'Astro', 'HTML5', 'CSS3', 'Tailwind CSS', 'Vite', 'Responsive Web Design'],
+  },
+  {
+    title: 'Backend',
+    items: ['Laravel', 'Django', 'ASP.NET Core Web API', 'RESTful API Development', 'Entity Framework Core'],
+  },
+  {
+    title: 'Databases',
+    items: ['PostgreSQL', 'Database Design', 'Relational Database Management'],
+  },
+  {
+    title: 'Mobile Development',
+    items: ['React Native', 'Expo'],
+  },
+  {
+    title: 'Tools & Platforms',
+    items: ['Git', 'GitHub', 'Visual Studio Code', 'Visual Studio', 'Postman', 'pgAdmin', 'Node.js', 'npm'],
+  },
+  {
+    title: 'Cloud & Services',
+    items: ['Firebase', 'Cloudinary', 'Supabase', 'REST API Integration'],
+  },
+];
+---
+
+<section id="skills" class="section-wrap py-20 sm:py-24">
+  <div class="section-heading reveal">
+    <p class="section-label">Skills</p>
+    <h2 class="section-title">Technologies I work with</h2>
+    <p class="mt-4 text-base leading-8 text-[var(--color-muted)]">
+      A practical toolkit built through coursework, personal projects, and collaborative development.
+    </p>
+  </div>
+
+  <div class="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+    {groups.map((group, index) => (
+      <div class={`card hover-lift reveal reveal--${(index % 3) + 1} p-6`}>
+        <h3 class="font-display text-base font-semibold text-[var(--color-text)]">{group.title}</h3>
+        <div class="mt-4 flex flex-wrap gap-2">
+          {group.items.map((item) => (
+            <span class="rounded-full border border-[var(--color-line)] bg-[var(--color-surface-2)]/70 px-3 py-1.5 text-xs font-medium text-[var(--color-subtext)]">
+              {item}
+            </span>
+          ))}
+        </div>
+      </div>
+    ))}
+  </div>
+</section>

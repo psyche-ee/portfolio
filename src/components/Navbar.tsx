@@ -1,0 +1,283 @@
+import { useEffect, useRef, useState } from 'react';
+import { Menu, Moon, Sun, X } from 'lucide-react';
+
+type Section = {
+  id: string;
+  label: string;
+  href: string;
+  showInNav: boolean;
+};
+
+const SECTIONS: Section[] = [
+  { id: 'home', label: 'Home', href: '#home', showInNav: false },
+  { id: 'about', label: 'About', href: '#about', showInNav: true },
+  { id: 'skills', label: 'Skills', href: '#skills', showInNav: true },
+  { id: 'projects', label: 'Projects', href: '#projects', showInNav: true },
+  { id: 'education', label: 'Education', href: '#education', showInNav: true },
+  { id: 'contact', label: 'Contact', href: '#contact', showInNav: true },
+];
+
+const NAV_SECTIONS = SECTIONS.filter((section) => section.showInNav);
+const HOME_SECTION = SECTIONS.find((section) => section.id === 'home')!;
+const CONTACT_SECTION = SECTIONS.find((section) => section.id === 'contact')!;
+
+const syncHash = (href: string) => {
+  const nextUrl = `${window.location.pathname}${window.location.search}${href}`;
+  window.history.replaceState(window.history.state, '', nextUrl);
+};
+
+type Theme = 'dark' | 'light';
+
+export default function Navbar() {
+  const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [active, setActive] = useState(HOME_SECTION.id);
+  const [theme, setTheme] = useState<Theme>('dark');
+  const activeRef = useRef(HOME_SECTION.id);
+  const isNavigatingRef = useRef(false);
+  const navTimeoutRef = useRef<number | null>(null);
+  const syncToCurrentSectionRef = useRef<() => void>(() => {});
+
+  useEffect(() => {
+    const clearNavigationLock = () => {
+      isNavigatingRef.current = false;
+      if (navTimeoutRef.current !== null) {
+        window.clearTimeout(navTimeoutRef.current);
+        navTimeoutRef.current = null;
+      }
+    };
+
+    const syncToCurrentSection = () => {
+      let current = HOME_SECTION.id;
+
+      for (const section of SECTIONS) {
+        const element = document.getElementById(section.id);
+        if (element && element.getBoundingClientRect().top <= 120) {
+          current = section.id;
+        }
+      }
+
+      if (window.innerHeight + window.scrollY >= document.body.offsetHeight - 4) {
+        current = CONTACT_SECTION.id;
+      }
+
+      if (current !== activeRef.current) {
+        activeRef.current = current;
+        setActive(current);
+
+        const section = SECTIONS.find((item) => item.id === current);
+        if (section) syncHash(section.href);
+      }
+    };
+
+    syncToCurrentSectionRef.current = syncToCurrentSection;
+
+    const onScroll = () => {
+      setScrolled(window.scrollY > 24);
+      if (isNavigatingRef.current) return;
+      syncToCurrentSection();
+    };
+
+    const onScrollEnd = () => {
+      if (!isNavigatingRef.current) return;
+      clearNavigationLock();
+      syncToCurrentSection();
+    };
+
+    const unlockOnUserInput = () => {
+      if (!isNavigatingRef.current) return;
+      clearNavigationLock();
+    };
+
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    window.addEventListener('scrollend', onScrollEnd);
+    window.addEventListener('wheel', unlockOnUserInput, { passive: true });
+    window.addEventListener('touchstart', unlockOnUserInput, { passive: true });
+    window.addEventListener('keydown', unlockOnUserInput);
+    return () => {
+      clearNavigationLock();
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      window.removeEventListener('scrollend', onScrollEnd);
+      window.removeEventListener('wheel', unlockOnUserInput);
+      window.removeEventListener('touchstart', unlockOnUserInput);
+      window.removeEventListener('keydown', unlockOnUserInput);
+    };
+  }, []);
+
+  useEffect(() => {
+    const initial = document.documentElement.dataset.theme;
+    setTheme(initial === 'light' ? 'light' : 'dark');
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    const onResize = () => {
+      if (window.innerWidth >= 768) setOpen(false);
+    };
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, [open]);
+
+  const toggleTheme = () => {
+    const next: Theme = theme === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next;
+    localStorage.setItem('theme', next);
+    setTheme(next);
+  };
+
+  const handleNav = (href: string) => {
+    setOpen(false);
+
+    const section = SECTIONS.find((item) => item.href === href);
+    if (section) {
+      isNavigatingRef.current = true;
+      activeRef.current = section.id;
+      setActive(section.id);
+      syncHash(href);
+
+      if (navTimeoutRef.current !== null) {
+        window.clearTimeout(navTimeoutRef.current);
+      }
+      navTimeoutRef.current = window.setTimeout(() => {
+        isNavigatingRef.current = false;
+        navTimeoutRef.current = null;
+        syncToCurrentSectionRef.current();
+      }, 1000);
+    }
+
+    const el = document.querySelector(href);
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
+  const themeButton = (className = '') => (
+    <button
+      type="button"
+      onClick={toggleTheme}
+      aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+      title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+      className={`inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--color-line)] bg-[var(--color-overlay)] text-[var(--color-muted)] transition-colors hover:border-[var(--color-line-strong)] hover:text-[var(--color-accent)] ${className}`}
+    >
+      {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
+    </button>
+  );
+
+  return (
+    <header
+      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+        scrolled
+          ? 'border-b border-[var(--color-line)]/80 bg-[var(--color-bg)]/88 backdrop-blur-xl shadow-[0_10px_30px_rgba(0,0,0,0.12)]'
+          : 'bg-transparent'
+      }`}
+    >
+      <nav className="mx-auto flex h-[72px] max-w-6xl items-center justify-between px-5 sm:px-8 lg:px-10">
+        <a
+          href={HOME_SECTION.href}
+          className="font-display text-lg font-bold tracking-tight text-[var(--color-text)]"
+          onClick={(e) => {
+            e.preventDefault();
+            handleNav(HOME_SECTION.href);
+          }}
+        >
+          <span className="text-[var(--color-accent)]">&lt;</span>
+          Eduardo
+          <span className="text-[var(--color-accent)]"> /&gt;</span>
+        </a>
+
+        <div className="hidden items-center gap-8 md:flex">
+          {NAV_SECTIONS.map((section) => {
+            const isActive = active === section.id;
+            return (
+              <a
+                key={section.id}
+                href={section.href}
+                aria-current={isActive ? 'page' : undefined}
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleNav(section.href);
+                }}
+                className={`relative text-sm font-medium transition-colors after:absolute after:-bottom-2 after:left-0 after:h-0.5 after:w-full after:origin-left after:scale-x-0 after:rounded-full after:bg-[var(--color-accent)] after:transition-transform ${
+                  isActive
+                    ? 'text-[var(--color-accent)] after:scale-x-100'
+                    : 'text-[var(--color-muted)] hover:text-[var(--color-text)] hover:after:scale-x-100'
+                }`}
+              >
+                {section.label}
+              </a>
+            );
+          })}
+          {themeButton()}
+          <a
+            href={CONTACT_SECTION.href}
+            onClick={(e) => {
+              e.preventDefault();
+              handleNav(CONTACT_SECTION.href);
+            }}
+            className="inline-flex items-center rounded-full bg-[var(--color-accent)] px-4 py-2 text-sm font-semibold text-[var(--color-on-accent)] transition-transform hover:-translate-y-0.5 hover:bg-[var(--color-accent-hover)]"
+          >
+            Let's talk
+          </a>
+        </div>
+
+        <div className="flex items-center gap-2 md:hidden">
+          {themeButton()}
+          <button
+            type="button"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--color-line)] text-[var(--color-text)]"
+            aria-label={open ? 'Close menu' : 'Open menu'}
+            aria-expanded={open}
+            aria-controls="mobile-nav"
+            onClick={() => setOpen((v) => !v)}
+          >
+            {open ? <X size={20} /> : <Menu size={20} />}
+          </button>
+        </div>
+      </nav>
+
+      {open && (
+        <div
+          id="mobile-nav"
+          className="border-t border-[var(--color-line)]/80 bg-[var(--color-bg)]/96 px-5 py-4 backdrop-blur-xl md:hidden"
+        >
+          <div className="flex flex-col gap-1">
+            {NAV_SECTIONS.map((section) => {
+              const isActive = active === section.id;
+              return (
+                <a
+                  key={section.id}
+                  href={section.href}
+                  aria-current={isActive ? 'page' : undefined}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleNav(section.href);
+                  }}
+                  className={`rounded-lg px-3 py-3 text-sm font-medium transition-colors ${
+                    isActive
+                      ? 'bg-[var(--color-accent-soft)] text-[var(--color-accent)]'
+                      : 'text-[var(--color-subtext)] hover:bg-[var(--color-overlay-hover)] hover:text-[var(--color-text)]'
+                  }`}
+                >
+                  {section.label}
+                </a>
+              );
+            })}
+            <a
+              href={CONTACT_SECTION.href}
+              onClick={(e) => {
+                e.preventDefault();
+                handleNav(CONTACT_SECTION.href);
+              }}
+              className="mt-2 inline-flex items-center justify-center rounded-full bg-[var(--color-accent)] px-4 py-2.5 text-sm font-semibold text-[var(--color-on-accent)]"
+            >
+              Let's talk
+            </a>
+          </div>
+        </div>
+      )}
+    </header>
+  );
+}

@@ -1,0 +1,81 @@
+---
+import { Code2, Globe, Mail, MapPin } from 'lucide-react';
+
+const contacts = [
+  {
+    label: 'Email',
+    value: 'edwardobeld@gmail.com',
+    href: 'mailto:edwardobeld@gmail.com',
+    icon: Mail,
+  },
+  {
+    label: 'GitHub',
+    value: 'https://github.com/psyche-ee',
+    href: 'https://github.com/psyche-ee',
+    icon: Code2,
+  },
+  {
+    label: 'LinkedIn',
+    value: 'www.linkedin.com/in/belda-eduardo-jr-d-911807365',
+    href: 'https://www.linkedin.com/in/belda-eduardo-jr-d-911807365',
+    icon: Globe,
+  },
+];
+---
+
+<section id="contact" class="section-wrap py-20 sm:py-24">
+  <div class="grid gap-10 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-16">
+    <div class="reveal">
+      <p class="section-label">Contact</p>
+      <h2 class="section-title">Let's build something useful.</h2>
+      <p class="mt-5 max-w-xl text-base leading-8 text-[var(--color-muted)]">
+        I’m interested in internship and entry-level opportunities where I can contribute to frontend
+        and backend development, collaborate with other developers, and continue growing as a
+        Full-Stack Developer.
+      </p>
+
+      <div class="mt-8 flex items-center gap-3 text-sm text-[var(--color-muted)]">
+        <MapPin size={16} className="text-[var(--color-accent)]" />
+        <span>Cebu, Philippines</span>
+      </div>
+    </div>
+
+    <div class="card hover-lift reveal reveal--1 p-6 sm:p-7">
+      <p class="text-sm font-semibold tracking-[0.12em] uppercase text-[var(--color-heading)]">
+        Contact details
+      </p>
+      <div class="mt-5 space-y-3">
+        {contacts.map((item) => {
+          const Icon = item.icon;
+          const isPlaceholder = item.href === '#';
+          return (
+            <a
+              href={item.href}
+              aria-label={item.label}
+              class={`group flex items-center gap-4 rounded-xl px-3 py-3 transition-colors ${
+                isPlaceholder
+                  ? 'cursor-default'
+                  : 'hover:bg-[var(--color-overlay-hover)]'
+              }`}
+            >
+              <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[var(--color-accent-soft)] text-[var(--color-accent)]">
+                <Icon size={18} />
+              </span>
+              <span class="min-w-0">
+                <span class="block text-xs font-semibold tracking-[0.12em] uppercase text-[var(--color-muted)]">
+                  {item.label}
+                </span>
+                <span class="mt-1 block break-all text-sm font-medium text-[var(--color-text)]">
+                  {item.value}
+                </span>
+              </span>
+            </a>
+          );
+        })}
+      </div>
+      <p class="mt-5 text-xs leading-6 text-[var(--color-faint)]">
+        Contact links are placeholders. Replace them with your actual details before publishing.
+      </p>
+    </div>
+  </div>
+</section>

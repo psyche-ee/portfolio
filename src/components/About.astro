@@ -1,0 +1,65 @@
+---
+const focusAreas = [
+  'Full-Stack Web Development',
+  'Frontend Development',
+  'Backend Development',
+  'Database Design and Management',
+  'Business Management Systems',
+  'API Development and Integration',
+];
+---
+
+<section id="about" class="section-wrap py-20 sm:py-24">
+  <div class="grid gap-12 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-16">
+    <div class="reveal">
+      <p class="section-label">About</p>
+      <h2 class="section-title">Practical development, grounded in real projects.</h2>
+      <p class="mt-5 text-base leading-8 text-[var(--color-muted)]">
+        I’m a BSIT student from Cebu, Philippines, focused on building software that solves real
+        problems and is useful in day-to-day operations.
+      </p>
+
+      <div class="mt-8">
+        <p class="text-sm font-semibold tracking-[0.14em] uppercase text-[var(--color-subtext)]">
+          Professional focus
+        </p>
+        <ul class="mt-4 grid gap-3 sm:grid-cols-2">
+          {focusAreas.map((area) => (
+            <li class="flex items-start gap-3 text-sm leading-7 text-[var(--color-muted)]">
+              <span class="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--color-accent)]"></span>
+              <span>{area}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+
+    <div class="reveal reveal--1 space-y-5 text-base leading-8 text-[var(--color-muted)]">
+      <p>
+        I am a fourth-year Bachelor of Science in Information Technology student at Cebu
+        Technological University, Main Campus, with an interest in full-stack web development.
+      </p>
+      <p>
+        I enjoy building practical software solutions that address real-world problems, particularly
+        web applications, business management systems, and productivity tools.
+      </p>
+      <p>
+        My development experience includes working with React, TypeScript, Laravel, Django, C#,
+        ASP.NET Core, and PostgreSQL. Through academic and personal projects, I have gained
+        experience developing user interfaces, designing database structures, implementing backend
+        functionality, and integrating APIs.
+      </p>
+      <p>
+        I continuously work on improving my programming skills, exploring new technologies, and
+        building projects that strengthen my understanding of modern software development.
+      </p>
+      <div class="card mt-2 p-5 sm:p-6">
+        <p class="text-sm leading-7 text-[var(--color-subtext)]">
+          <span class="font-semibold text-[var(--color-accent)]">Career goal. </span>
+          My current career goal is to pursue opportunities as a Full-Stack Developer where I can
+          contribute to meaningful projects while continuing to grow as a developer.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
