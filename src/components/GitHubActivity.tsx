@@ -1,14 +1,15 @@
 import { useEffect, useState } from 'react';
-import { ArrowUpRight, Code2, GitCommitHorizontal } from 'lucide-react';
+import { ArrowUpRight, Code2 } from 'lucide-react';
 import { siteConfig } from '../config/site';
 
-type CommitSearchResponse = {
-  total_count: number;
-  incomplete_results: boolean;
+type ContributionsResponse = {
+  total: {
+    lastYear?: number;
+  };
 };
 
 export default function GitHubActivity() {
-  const [totalCommits, setTotalCommits] = useState<number | null>(null);
+  const [totalContributions, setTotalContributions] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [chartColor, setChartColor] = useState('7fb0ff');
@@ -22,22 +23,23 @@ export default function GitHubActivity() {
         setError('');
 
         const response = await fetch(
-          `https://api.github.com/search/commits?q=author:${siteConfig.githubUsername}`,
-          {
-            signal: controller.signal,
-            headers: { Accept: 'application/vnd.github+json' },
-          },
+          `https://github-contributions-api.jogruber.de/v4/${siteConfig.githubUsername}?y=last`,
+          { signal: controller.signal },
         );
 
         if (!response.ok) {
-          throw new Error('Unable to load total commits right now.');
+          throw new Error('Unable to load contributions right now.');
         }
 
-        const data = (await response.json()) as CommitSearchResponse;
-        setTotalCommits(data.total_count);
+        const data = (await response.json()) as ContributionsResponse;
+        const lastYear = data.total?.lastYear;
+        if (typeof lastYear !== 'number') {
+          throw new Error('Unable to load contributions right now.');
+        }
+        setTotalContributions(lastYear);
       } catch (err) {
         if (err instanceof DOMException && err.name === 'AbortError') return;
-        setError(err instanceof Error ? err.message : 'Unable to load total commits.');
+        setError(err instanceof Error ? err.message : 'Unable to load contributions.');
       } finally {
         if (!controller.signal.aborted) {
           setLoading(false);
@@ -66,14 +68,9 @@ export default function GitHubActivity() {
   return (
     <div className="card p-6 sm:p-7">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <p className="text-sm font-semibold tracking-[0.12em] uppercase text-[var(--color-heading)]">
-            Contribution graph
-          </p>
-          <p className="mt-2 text-sm leading-7 text-[var(--color-muted)]">
-            Public GitHub contributions from the past year.
-          </p>
-        </div>
+        <p className="text-sm font-semibold tracking-[0.12em] uppercase text-[var(--color-heading)]">
+          Contribution graph
+        </p>
         <a
           href={siteConfig.githubProfileUrl}
           target="_blank"
@@ -86,8 +83,31 @@ export default function GitHubActivity() {
         </a>
       </div>
 
+      <p
+        className="flex flex-wrap items-baseline gap-x-2 text-sm text-[var(--color-muted)]"
+        aria-live="polite"
+      >
+        {error && !loading ? (
+          <span>Contributions unavailable. View activity on GitHub.</span>
+        ) : (
+          <>
+            {loading ? (
+              <span
+                className="inline-block h-7 w-16 animate-pulse rounded bg-[var(--color-surface-2)]"
+                aria-label="Loading contributions"
+              />
+            ) : (
+              <span className="font-display text-2xl font-bold tabular-nums text-[var(--color-text)]">
+                {totalContributions?.toLocaleString('en-US') ?? '—'}
+              </span>
+            )}
+            <span>public contributions in the past year</span>
+          </>
+        )}
+      </p>
+
       <div
-        className="mt-6 overflow-x-auto rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
+        className="mt-4 overflow-x-auto rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
         tabIndex={0}
         role="region"
         aria-label="Scrollable GitHub contribution graph"
@@ -104,44 +124,6 @@ export default function GitHubActivity() {
           />
         </div>
       </div>
-      <p className="mt-3 text-xs text-[var(--color-faint)]">
-        Contributions shown for @{siteConfig.githubUsername}.
-      </p>
-
-      <div className="mt-6 flex flex-col gap-4 rounded-xl border border-[var(--color-line)] bg-[var(--color-surface-2)]/45 p-5 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-3">
-          <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-[var(--color-accent-soft)] text-[var(--color-accent)]">
-            <GitCommitHorizontal size={18} />
-          </span>
-          <div>
-            <p className="text-sm font-semibold tracking-[0.12em] uppercase text-[var(--color-heading)]">
-              Total commits
-            </p>
-            <p className="mt-1 text-sm text-[var(--color-muted)]">
-              Public commits authored on GitHub.
-            </p>
-          </div>
-        </div>
-
-        {loading ? (
-          <div
-            className="h-9 w-24 animate-pulse rounded-lg bg-[var(--color-surface-2)]"
-            aria-label="Loading total commits"
-          />
-        ) : error ? (
-          <p className="text-sm text-[var(--color-muted)]">Unavailable</p>
-        ) : (
-          <p className="font-display text-3xl font-bold text-[var(--color-text)]">
-            {totalCommits?.toLocaleString('en-US') ?? '—'}
-          </p>
-        )}
-      </div>
-
-      {!loading && error && (
-        <p className="mt-3 text-xs text-[var(--color-faint)]">
-          {error} You can view the full activity on GitHub.
-        </p>
-      )}
     </div>
   );
 }
