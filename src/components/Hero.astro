@@ -8,18 +8,43 @@ const portrait = {
 };
 ---
 
-<section id="home" class="section-wrap relative pt-32 pb-20 sm:pt-40 sm:pb-24 lg:pt-44 lg:pb-28">
+<section id="home" class="section-wrap relative pt-28 pb-16 sm:pt-40 sm:pb-24 lg:pt-44 lg:pb-28">
   <div class="grid items-center gap-14 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:gap-10">
     <div>
       <p class="section-label animate-in animate-in--1">
         <span class="inline-block h-2 w-2 rounded-full bg-[var(--color-accent)]"></span>
-        Aspiring Full-Stack Developer
+        Full-Stack Developer
       </p>
 
-      <h1 class="animate-in animate-in--2 font-display text-4xl font-bold leading-[1.08] tracking-tight text-[var(--color-heading)] sm:text-5xl lg:text-6xl">
-        Eduardo D.
-        <span class="block">Belda Jr.</span>
-      </h1>
+      <div class="flex items-start justify-between gap-3 sm:gap-6">
+        <h1 class="animate-in animate-in--2 min-w-0 font-display text-[1.875rem] font-bold leading-[1.08] tracking-tight text-[var(--color-heading)] min-[400px]:text-4xl sm:text-5xl lg:text-6xl">
+          Eduardo D.
+          <span class="block">Belda Jr.</span>
+        </h1>
+
+        <div class="animate-in animate-in--2 mt-1 w-20 shrink-0 min-[400px]:w-24 sm:w-28 lg:hidden">
+          <div class="card overflow-hidden">
+            <div class="portrait-stack">
+              <img
+                src={portrait.dark}
+                alt=""
+                aria-hidden="true"
+                class="portrait-image portrait-image--dark"
+                loading="eager"
+                decoding="async"
+              />
+              <img
+                src={portrait.light}
+                alt=""
+                aria-hidden="true"
+                class="portrait-image portrait-image--light"
+                loading="eager"
+                decoding="async"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
 
       <p class="animate-in animate-in--3 mt-6 max-w-2xl text-lg leading-8 text-[var(--color-subtext)] sm:text-xl">
         Building practical digital solutions through modern web technologies.
@@ -31,17 +56,17 @@ const portrait = {
         through academic, personal, and collaborative projects.
       </p>
 
-      <div class="animate-in animate-in--5 mt-9 flex flex-wrap items-center gap-4">
+      <div class="animate-in animate-in--5 mt-9 flex flex-col gap-3 min-[420px]:flex-row min-[420px]:flex-wrap min-[420px]:items-center min-[420px]:gap-4">
         <a
           href="#projects"
-          class="inline-flex items-center gap-2 rounded-full bg-[var(--color-accent)] px-6 py-3 text-sm font-semibold text-[var(--color-on-accent)] transition-all hover:-translate-y-0.5 hover:bg-[var(--color-accent-hover)]"
+          class="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-[var(--color-accent)] px-6 py-3 text-sm font-semibold text-[var(--color-on-accent)] transition-all hover:-translate-y-0.5 hover:bg-[var(--color-accent-hover)] min-[420px]:w-auto"
         >
           View Projects
           <ArrowRight size={16} />
         </a>
         <a
           href="#contact"
-          class="inline-flex items-center gap-2 rounded-full border border-[var(--color-line)] bg-[var(--color-overlay)] px-6 py-3 text-sm font-semibold text-[var(--color-text)] transition-all hover:-translate-y-0.5 hover:border-[var(--color-line-strong)] hover:bg-[var(--color-overlay-hover)]"
+          class="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-[var(--color-line)] bg-[var(--color-overlay)] px-6 py-3 text-sm font-semibold text-[var(--color-text)] transition-all hover:-translate-y-0.5 hover:border-[var(--color-line-strong)] hover:bg-[var(--color-overlay-hover)] min-[420px]:w-auto"
         >
           Get in touch
         </a>
@@ -57,13 +82,9 @@ const portrait = {
       </div>
     </div>
 
-    <div class="animate-in animate-in--3 relative">
+    <div class="animate-in animate-in--3 relative hidden lg:block">
       <div class="card overflow-hidden">
-        <div
-          class="portrait-stack"
-          role="img"
-          aria-label="Portrait of Eduardo D. Belda Jr."
-        >
+        <div class="portrait-stack">
           <img
             src={portrait.dark}
             alt=""

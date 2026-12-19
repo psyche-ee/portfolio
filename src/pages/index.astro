@@ -5,6 +5,7 @@ import Hero from '../components/Hero.astro';
 import About from '../components/About.astro';
 import Skills from '../components/Skills.astro';
 import Projects from '../components/Projects';
+import GitHubActivity from '../components/GitHubActivity';
 import Education from '../components/Education.astro';
 import Contact from '../components/Contact.astro';
 import Footer from '../components/Footer.astro';
@@ -12,7 +13,7 @@ import Footer from '../components/Footer.astro';
 
 <Layout>
   <Navbar client:load />
-  <main>
+  <main id="main-content" tabindex="-1">
     <Hero />
     <About />
     <Skills />
@@ -26,6 +27,18 @@ import Footer from '../components/Footer.astro';
         </p>
       </div>
       <Projects client:visible />
+    </section>
+    <section id="github" class="section-wrap py-20 sm:py-24">
+      <div class="section-heading reveal">
+        <p class="section-label">GitHub</p>
+        <h2 class="section-title">GitHub activity</h2>
+        <p class="mt-4 text-base leading-8 text-[var(--color-muted)]">
+          A snapshot of my public GitHub activity, including total commits and contribution history.
+        </p>
+      </div>
+      <div class="reveal reveal--1">
+        <GitHubActivity client:visible />
+      </div>
     </section>
     <Education />
     <Contact />

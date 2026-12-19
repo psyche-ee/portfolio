@@ -1,18 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
-  <style>
-    .bg { fill: #0b1220; }
-    .code { fill: none; stroke: #7fb0ff; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
-    .slash { stroke-width: 6; }
-    .letter { fill: #e8eef8; }
-    @media (prefers-color-scheme: light) {
-      .bg { fill: #f5f7fb; }
-      .code { stroke: #1d4ed8; }
-      .letter { fill: #0f172a; }
-    }
-  </style>
-  <rect class="bg" x="8" y="8" width="112" height="112" rx="28" />
-  <path class="code" d="M42 38 26 64 42 90" />
-  <path class="code" d="M86 38 102 64 86 90" />
-  <path class="code slash" d="M90 34 76 94" />
-  <path class="letter" d="M52 40h28v8H60v8h16v8H60v8h20v8H52V40Z" />
+<svg width="128" height="128" viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g clip-path="url(#clip0_9_8)">
+<path d="M100 0H28C12.536 0 0 12.536 0 28V100C0 115.464 12.536 128 28 128H100C115.464 128 128 115.464 128 100V28C128 12.536 115.464 0 100 0Z" fill="#020B20"/>
+<path d="M31 45L11 64L31 83" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round" stroke="white"/>
+<path d="M96 45L116 64L96 83" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round" stroke="white"/>
+<path d="M91 35L70 93" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round" stroke="white"/>
+<path d="M65.5 65.8999H41.8C42.6 73.1999 47.3 77.5 54 77.5C58.2 77.5 58.8 75.6 61.5 72.5C61.5 72.5 72.5 73 69 78C65.5 83 60.9 86 53.7 86C41.3 86 33 77.1999 33 63.8999C33 50.7999 41.2 41.7 53.1 41.7C64.5 41.7 71.7 50 72 62.1C72 63.3 72 64 71.5 65C71 66 65.5 65.8999 65.5 65.8999ZM42.1 58.5L62.5 58.5C61 48.5 54.5 48.5 49.5 49.5C45.3839 50.3232 43.5 52.5 42.1 58.5Z" fill="#3B91F5"/>
+</g>
+<defs>
+<clipPath id="clip0_9_8">
+<rect width="128" height="128" fill="white"/>
+</clipPath>
+</defs>
 </svg>

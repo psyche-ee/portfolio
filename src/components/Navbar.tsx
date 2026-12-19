@@ -13,6 +13,7 @@ const SECTIONS: Section[] = [
   { id: 'about', label: 'About', href: '#about', showInNav: true },
   { id: 'skills', label: 'Skills', href: '#skills', showInNav: true },
   { id: 'projects', label: 'Projects', href: '#projects', showInNav: true },
+  { id: 'github', label: 'GitHub', href: '#github', showInNav: true },
   { id: 'education', label: 'Education', href: '#education', showInNav: true },
   { id: 'contact', label: 'Contact', href: '#contact', showInNav: true },
 ];
@@ -37,6 +38,9 @@ export default function Navbar() {
   const isNavigatingRef = useRef(false);
   const navTimeoutRef = useRef<number | null>(null);
   const syncToCurrentSectionRef = useRef<() => void>(() => {});
+  const menuRef = useRef<HTMLDivElement | null>(null);
+  const menuToggleRef = useRef<HTMLButtonElement | null>(null);
+  const restoreFocusRef = useRef(false);
 
   useEffect(() => {
     const clearNavigationLock = () => {
@@ -114,11 +118,64 @@ export default function Navbar() {
 
   useEffect(() => {
     if (!open) return;
-    const onResize = () => {
-      if (window.innerWidth >= 768) setOpen(false);
+
+    const menu = menuRef.current;
+    const toggle = menuToggleRef.current;
+    if (!menu) return;
+
+    const background = Array.from(document.querySelectorAll<HTMLElement>('main, footer'));
+    background.forEach((element) => element.setAttribute('inert', ''));
+
+    const getFocusable = () => {
+      const items = Array.from(menu.querySelectorAll<HTMLElement>('a[href], button:not([disabled])'));
+      return toggle ? [toggle, ...items] : items;
     };
+
+    menu.querySelector<HTMLElement>('a[href]')?.focus();
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        restoreFocusRef.current = true;
+        setOpen(false);
+        return;
+      }
+
+      if (event.key !== 'Tab') return;
+      const items = getFocusable();
+      if (items.length === 0) return;
+
+      const first = items[0];
+      const last = items[items.length - 1];
+      const current = document.activeElement;
+
+      if (event.shiftKey && (current === first || !(current instanceof HTMLElement && items.includes(current)))) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && current === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    const onResize = () => {
+      if (window.innerWidth >= 768) {
+        restoreFocusRef.current = false;
+        setOpen(false);
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
     window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
+
+    return () => {
+      background.forEach((element) => element.removeAttribute('inert'));
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('resize', onResize);
+      if (restoreFocusRef.current) {
+        toggle?.focus({ preventScroll: true });
+        restoreFocusRef.current = false;
+      }
+    };
   }, [open]);
 
   const toggleTheme = () => {
@@ -129,6 +186,7 @@ export default function Navbar() {
   };
 
   const handleNav = (href: string) => {
+    restoreFocusRef.current = true;
     setOpen(false);
 
     const section = SECTIONS.find((item) => item.href === href);
@@ -160,7 +218,7 @@ export default function Navbar() {
       onClick={toggleTheme}
       aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
       title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-      className={`inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--color-line)] bg-[var(--color-overlay)] text-[var(--color-muted)] transition-colors hover:border-[var(--color-line-strong)] hover:text-[var(--color-accent)] ${className}`}
+      className={`inline-flex h-11 w-11 items-center justify-center rounded-lg border border-[var(--color-line)] bg-[var(--color-overlay)] text-[var(--color-muted)] transition-colors hover:border-[var(--color-line-strong)] hover:text-[var(--color-accent)] ${className}`}
     >
       {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
     </button>
@@ -174,7 +232,7 @@ export default function Navbar() {
           : 'bg-transparent'
       }`}
     >
-      <nav className="mx-auto flex h-[72px] max-w-6xl items-center justify-between px-5 sm:px-8 lg:px-10">
+      <nav aria-label="Primary" className="mx-auto flex h-[72px] max-w-6xl items-center justify-between px-5 sm:px-8 lg:px-10">
         <a
           href={HOME_SECTION.href}
           className="font-display text-lg font-bold tracking-tight text-[var(--color-text)]"
@@ -200,7 +258,7 @@ export default function Navbar() {
                   e.preventDefault();
                   handleNav(section.href);
                 }}
-                className={`relative text-sm font-medium transition-colors after:absolute after:-bottom-2 after:left-0 after:h-0.5 after:w-full after:origin-left after:scale-x-0 after:rounded-full after:bg-[var(--color-accent)] after:transition-transform ${
+                className={`relative inline-flex min-h-11 items-center text-sm font-medium transition-colors after:absolute after:bottom-1 after:left-0 after:h-0.5 after:w-full after:origin-left after:scale-x-0 after:rounded-full after:bg-[var(--color-accent)] after:transition-transform ${
                   isActive
                     ? 'text-[var(--color-accent)] after:scale-x-100'
                     : 'text-[var(--color-muted)] hover:text-[var(--color-text)] hover:after:scale-x-100'
@@ -217,7 +275,7 @@ export default function Navbar() {
               e.preventDefault();
               handleNav(CONTACT_SECTION.href);
             }}
-            className="inline-flex items-center rounded-full bg-[var(--color-accent)] px-4 py-2 text-sm font-semibold text-[var(--color-on-accent)] transition-transform hover:-translate-y-0.5 hover:bg-[var(--color-accent-hover)]"
+            className="inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--color-accent)] px-4 py-2 text-sm font-semibold text-[var(--color-on-accent)] transition-transform hover:-translate-y-0.5 hover:bg-[var(--color-accent-hover)]"
           >
             Let's talk
           </a>
@@ -226,8 +284,9 @@ export default function Navbar() {
         <div className="flex items-center gap-2 md:hidden">
           {themeButton()}
           <button
+            ref={menuToggleRef}
             type="button"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--color-line)] text-[var(--color-text)]"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-[var(--color-line)] text-[var(--color-text)]"
             aria-label={open ? 'Close menu' : 'Open menu'}
             aria-expanded={open}
             aria-controls="mobile-nav"
@@ -240,8 +299,12 @@ export default function Navbar() {
 
       {open && (
         <div
+          ref={menuRef}
           id="mobile-nav"
-          className="border-t border-[var(--color-line)]/80 bg-[var(--color-bg)]/96 px-5 py-4 backdrop-blur-xl md:hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Mobile navigation"
+          className="max-h-[calc(100dvh-72px)] overflow-y-auto overscroll-contain border-t border-[var(--color-line)]/80 bg-[var(--color-bg)]/96 px-5 py-4 pb-[calc(1rem+env(safe-area-inset-bottom))] backdrop-blur-xl md:hidden"
         >
           <div className="flex flex-col gap-1">
             {NAV_SECTIONS.map((section) => {
@@ -271,7 +334,7 @@ export default function Navbar() {
                 e.preventDefault();
                 handleNav(CONTACT_SECTION.href);
               }}
-              className="mt-2 inline-flex items-center justify-center rounded-full bg-[var(--color-accent)] px-4 py-2.5 text-sm font-semibold text-[var(--color-on-accent)]"
+              className="mt-2 inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--color-accent)] px-4 py-2.5 text-sm font-semibold text-[var(--color-on-accent)]"
             >
               Let's talk
             </a>

@@ -7,8 +7,8 @@ interface Props {
 }
 
 const {
-  title = 'Eduardo D. Belda Jr. | Aspiring Full-Stack Developer',
-  description = 'Portfolio of Eduardo D. Belda Jr., an aspiring full-stack developer from Cebu, Philippines building practical web applications and business management systems.',
+  title = 'Eduardo D. Belda Jr. | Full-Stack Developer',
+  description = 'Portfolio of Eduardo D. Belda Jr., a full-stack developer from Cebu, Philippines building practical web applications and business management systems.',
 } = Astro.props;
 ---
 
@@ -16,7 +16,7 @@ const {
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" href="/favicon.ico" />
     <meta name="generator" content={Astro.generator} />
@@ -46,6 +46,7 @@ const {
     <title>{title}</title>
   </head>
   <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
     <div class="page-bg" aria-hidden="true">
       <span class="glow glow-a"></span>
       <span class="glow glow-b"></span>
@@ -77,6 +78,27 @@ const {
 </html>
 
 <style>
+  .skip-link {
+    position: absolute;
+    left: 1rem;
+    top: 0.75rem;
+    z-index: 100;
+    padding: 0.75rem 1rem;
+    border-radius: 9999px;
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+    font-size: 1rem;
+    font-weight: 600;
+    transform: translateY(-200%);
+    transition: transform 180ms ease;
+  }
+
+  .skip-link:focus {
+    transform: translateY(0);
+    outline: 2px solid var(--color-accent-hover);
+    outline-offset: 3px;
+  }
+
   .page-bg {
     position: fixed;
     inset: 0;
@@ -90,25 +112,24 @@ const {
   .glow {
     position: absolute;
     border-radius: 999px;
-    filter: blur(80px);
     opacity: 0.55;
-    animation: glow-drift 18s ease-in-out infinite alternate;
+    background: radial-gradient(circle, var(--glow-color) 0%, transparent 70%);
   }
 
   .glow-a {
-    width: 420px;
-    height: 420px;
+    --glow-color: var(--color-glow-a);
+    width: 520px;
+    height: 520px;
     top: 120px;
     right: -80px;
-    background: var(--color-glow-a);
   }
 
   .glow-b {
-    width: 340px;
-    height: 340px;
+    --glow-color: var(--color-glow-b);
+    width: 440px;
+    height: 440px;
     top: 900px;
     left: -100px;
-    background: var(--color-glow-b);
   }
 
   .grid-overlay {

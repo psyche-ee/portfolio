@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react';
-import { FolderGit2, Layers, Smartphone } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { ChevronDown, Layers, Smartphone } from 'lucide-react';
 
 type ProjectCategory = 'web' | 'mobile';
 
@@ -166,17 +166,24 @@ export default function Projects() {
     [active],
   );
 
+  useEffect(() => {
+    if (expanded && !visible.some((project) => project.name === expanded)) {
+      setExpanded('');
+    }
+  }, [expanded, visible]);
+
   return (
     <div>
-      <div className="animate-in mb-8 flex flex-wrap gap-2">
+      <div className="animate-in mb-8 flex flex-wrap gap-2" role="group" aria-label="Filter projects">
         {filters.map((filter) => {
           const isActive = active === filter.id;
           return (
             <button
               key={filter.id}
               type="button"
+              aria-pressed={isActive}
               onClick={() => setActive(filter.id)}
-              className={`rounded-full px-4 py-2 text-sm font-medium transition-all ${
+              className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-full px-5 py-2.5 text-sm font-medium transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)] ${
                 isActive
                   ? 'bg-[var(--color-accent)] text-[var(--color-on-accent)]'
                   : 'border border-[var(--color-line)] bg-[var(--color-surface)]/60 text-[var(--color-muted)] hover:border-[var(--color-line-strong)] hover:text-[var(--color-text)]'
@@ -200,13 +207,13 @@ export default function Projects() {
               <button
                 type="button"
                 onClick={() => setExpanded(isOpen ? '' : project.name)}
-                className="flex w-full items-start justify-between gap-4 p-6 text-left sm:p-7"
+                className="flex w-full items-start justify-between gap-4 p-6 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--color-accent)] sm:p-7"
                 aria-expanded={isOpen}
-                aria-controls={`project-${project.name}`}
+                aria-controls={isOpen ? `project-${project.name}` : undefined}
               >
                 <div className="min-w-0">
                   <div className="mb-3 flex flex-wrap items-center gap-3">
-                    <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--color-line)] bg-[var(--color-surface-2)]">
+                    <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--color-line)] bg-[var(--color-surface-2)]" aria-hidden="true">
                       <ProjectIcon category={project.category} />
                     </span>
                     <p className="text-xs font-semibold tracking-[0.16em] uppercase text-[var(--color-accent)]">
@@ -223,8 +230,13 @@ export default function Projects() {
                     {project.type}
                   </p>
                 </div>
-                <span className="mt-1 hidden shrink-0 text-xs font-medium text-[var(--color-accent)] sm:inline-flex">
-                  {isOpen ? 'Hide details' : 'View details'}
+                <span className="mt-1 inline-flex shrink-0 items-center gap-2 text-xs font-medium text-[var(--color-accent)]">
+                  <span className="hidden sm:inline">{isOpen ? 'Hide details' : 'View details'}</span>
+                  <ChevronDown
+                    size={18}
+                    aria-hidden="true"
+                    className={`transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
+                  />
                 </span>
               </button>
 
@@ -301,7 +313,8 @@ export default function Projects() {
                           rel={isUrl ? 'noreferrer noopener' : undefined}
                           onClick={isPlaceholder ? (event) => event.preventDefault() : undefined}
                           aria-disabled={isPlaceholder || undefined}
-                          className={`inline-flex flex-wrap items-baseline gap-x-2 gap-y-1 transition-colors ${
+                          tabIndex={isPlaceholder ? -1 : undefined}
+                          className={`inline-flex min-h-11 flex-wrap items-center gap-x-2 gap-y-1 rounded-sm py-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)] ${
                             isPlaceholder
                               ? 'cursor-default text-[var(--color-subtle)]'
                               : 'text-[var(--color-muted)] hover:text-[var(--color-text)]'
@@ -309,11 +322,11 @@ export default function Projects() {
                         >
                           <span className="font-medium text-[var(--color-subtext)]">{link.label}:</span>
                           <span
-                            className={
+                            className={`[overflow-wrap:anywhere] ${
                               isPlaceholder
                                 ? ''
                                 : 'text-[var(--color-accent)] underline decoration-[var(--color-accent-border)] underline-offset-4'
-                            }
+                            }`}
                           >
                             {link.value}
                           </span>
