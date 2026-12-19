@@ -1,5 +1,5 @@
 ---
-import { ArrowRight, MapPin } from 'lucide-react';
+import { ArrowRight, Download, MapPin } from 'lucide-react';
 
 // Replace these two files if you later change the portrait filenames.
 const portrait = {
@@ -51,9 +51,10 @@ const portrait = {
       </p>
 
       <p class="animate-in animate-in--4 mt-5 max-w-2xl text-base leading-8 text-[var(--color-muted)]">
-        Fourth-year BSIT student at Cebu Technological University, Main Campus, with hands-on
-        experience building web applications, business management systems, and software solutions
-        through academic, personal, and collaborative projects.
+        Fourth-year BSIT student at Cebu Technological University, Main Campus, and freelance web
+        developer with hands-on experience building client-based web projects, responsive
+        interfaces, and practical software solutions through academic, personal, and collaborative
+        work.
       </p>
 
       <div class="animate-in animate-in--5 mt-9 flex flex-col gap-3 min-[420px]:flex-row min-[420px]:flex-wrap min-[420px]:items-center min-[420px]:gap-4">
@@ -70,6 +71,14 @@ const portrait = {
         >
           Get in touch
         </a>
+        <a
+          href="/Eduardo_Belda_Jr_Resume.pdf"
+          download
+          class="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-[var(--color-line)] bg-[var(--color-overlay)] px-6 py-3 text-sm font-semibold text-[var(--color-text)] transition-all hover:-translate-y-0.5 hover:border-[var(--color-line-strong)] hover:bg-[var(--color-overlay-hover)] min-[420px]:w-auto"
+        >
+          Download CV
+          <Download size={16} />
+        </a>
       </div>
 
       <div class="animate-in animate-in--5 mt-10 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm text-[var(--color-muted)]">
@@ -78,7 +87,7 @@ const portrait = {
           Cebu, Philippines
         </span>
         <span class="hidden h-4 w-px bg-[var(--color-line)] sm:inline-block"></span>
-        <span>Open to internship and entry-level opportunities</span>
+        <span>Open to freelance, internship, and entry-level opportunities</span>
       </div>
     </div>
 
