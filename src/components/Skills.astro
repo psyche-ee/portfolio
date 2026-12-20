@@ -2,19 +2,19 @@
 const groups = [
   {
     title: 'Programming Languages',
-    items: ['JavaScript', 'TypeScript', 'PHP', 'Python', 'C#', 'SQL'],
+    items: ['JavaScript', 'TypeScript', 'PHP', 'Python', 'C#'],
   },
   {
     title: 'Frontend',
-    items: ['React', 'Astro', 'HTML5', 'CSS3', 'Tailwind CSS', 'Vite', 'React Router', 'TanStack Query', 'Responsive Web Design'],
+    items: ['React', 'HTML5', 'Tailwind CSS', 'Vite','Responsive Web Design'],
   },
   {
     title: 'Backend',
-    items: ['Laravel', 'Django', 'Django REST Framework', 'ASP.NET Core Web API', 'RESTful API Development', 'Entity Framework Core', 'Celery', 'Django Channels'],
+    items: ['Laravel', 'Django', 'ASP.NET Core Web API', 'RESTful API Development', 'Entity Framework Core'],
   },
   {
     title: 'Databases',
-    items: ['PostgreSQL', 'Redis', 'Database Design', 'Relational Database Management'],
+    items: ['PostgreSQL', 'Database Design', 'Relational Database Management'],
   },
   {
     title: 'Mobile Development',
@@ -22,11 +22,11 @@ const groups = [
   },
   {
     title: 'Tools & Platforms',
-    items: ['Git', 'GitHub', 'Visual Studio Code', 'Visual Studio', 'Postman', 'pgAdmin', 'Node.js', 'npm'],
+    items: ['Git', 'GitHub', 'Visual Studio Code', 'Visual Studio', 'Postman', 'Figma', 'OpenCode'],
   },
   {
     title: 'Cloud & Services',
-    items: ['Firebase', 'Cloudinary', 'Supabase', 'Vercel', 'REST API Integration'],
+    items: ['Firebase', 'Cloudinary', 'Supabase', 'Vercel'],
   },
 ];
 ---
@@ -40,11 +40,11 @@ const groups = [
     </p>
   </div>
 
-  <div class="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+  <div class="grid gap-x-8 gap-y-0 md:grid-cols-2 xl:grid-cols-3">
     {groups.map((group, index) => (
-      <div class={`card hover-lift reveal reveal--${(index % 3) + 1} p-6`}>
+      <div class={`reveal reveal--${(index % 3) + 1} border-t border-[var(--color-line)] pt-6`}>
         <h3 class="font-display text-base font-semibold text-[var(--color-text)]">{group.title}</h3>
-        <div class="mt-4 flex flex-wrap gap-2">
+        <div class="mt-4 mb-6 flex flex-wrap gap-2">
           {group.items.map((item) => (
             <span class="rounded-full border border-[var(--color-line)] bg-[var(--color-surface-2)]/70 px-3 py-1.5 text-xs font-medium text-[var(--color-subtext)]">
               {item}

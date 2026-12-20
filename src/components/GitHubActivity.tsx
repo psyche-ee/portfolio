@@ -1,18 +1,40 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ArrowUpRight, Code2 } from 'lucide-react';
 import { siteConfig } from '../config/site';
+
+type ContributionDay = {
+  date: string;
+  count: number;
+  level: number;
+};
 
 type ContributionsResponse = {
   total: {
     lastYear?: number;
   };
+  contributions?: ContributionDay[];
 };
+
+// One blue signal, stepped from faint to full. Level 0 is deliberately blank:
+// a recessed neutral, never a bright near-white square in dark mode.
+const LEVEL_MIXES = [0, 18, 38, 62, 100];
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const WEEKDAYS: Array<[number, string, number]> = [
+  [1, 'Mon', 40],
+  [3, 'Wed', 64],
+  [5, 'Fri', 88],
+];
+
+const levelFill = (level: number) =>
+  level === 0
+    ? 'var(--color-chart-blank)'
+    : `color-mix(in srgb, var(--color-accent) ${LEVEL_MIXES[level]}%, var(--color-surface-2))`;
 
 export default function GitHubActivity() {
   const [totalContributions, setTotalContributions] = useState<number | null>(null);
+  const [days, setDays] = useState<ContributionDay[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [chartColor, setChartColor] = useState('7fb0ff');
 
   useEffect(() => {
     const controller = new AbortController();
@@ -36,7 +58,9 @@ export default function GitHubActivity() {
         if (typeof lastYear !== 'number') {
           throw new Error('Unable to load contributions right now.');
         }
+
         setTotalContributions(lastYear);
+        setDays(Array.isArray(data.contributions) ? data.contributions : []);
       } catch (err) {
         if (err instanceof DOMException && err.name === 'AbortError') return;
         setError(err instanceof Error ? err.message : 'Unable to load contributions.');
@@ -51,19 +75,41 @@ export default function GitHubActivity() {
     return () => controller.abort();
   }, []);
 
-  useEffect(() => {
-    const syncChartColor = () => {
-      setChartColor(document.documentElement.dataset.theme === 'light' ? '1d4ed8' : '7fb0ff');
-    };
+  const weeks = useMemo(() => {
+    if (days.length === 0) return [];
 
-    syncChartColor();
-    const observer = new MutationObserver(syncChartColor);
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ['data-theme'],
+    const first = new Date(`${days[0].date}T00:00:00Z`);
+    const start = new Date(first);
+    start.setUTCDate(start.getUTCDate() - first.getUTCDay());
+
+    const grouped: Array<Array<ContributionDay | undefined>> = [];
+    days.forEach((day) => {
+      const date = new Date(`${day.date}T00:00:00Z`);
+      const week = Math.floor((date.getTime() - start.getTime()) / 604_800_000);
+      const row = date.getUTCDay();
+      if (!grouped[week]) grouped[week] = [];
+      grouped[week][row] = day;
     });
-    return () => observer.disconnect();
-  }, []);
+    return grouped;
+  }, [days]);
+
+  const monthLabels = useMemo(() => {
+    const labels: Array<{ column: number; label: string }> = [];
+    let lastMonth = -1;
+
+    weeks.forEach((week, column) => {
+      const firstDay = week.find(Boolean);
+      if (!firstDay) return;
+
+      const month = Number(firstDay.date.slice(5, 7)) - 1;
+      if (month === lastMonth) return;
+      lastMonth = month;
+      labels.push({ column, label: MONTHS[month] });
+    });
+    return labels;
+  }, [weeks]);
+
+  const chartUnavailable = !loading && (Boolean(error) || days.length === 0);
 
   return (
     <div className="card p-6 sm:p-7">
@@ -113,15 +159,83 @@ export default function GitHubActivity() {
         aria-label="Scrollable GitHub contribution graph"
       >
         <div className="min-w-[640px]">
-          <img
-            src={`https://ghchart.rshah.org/${chartColor}/${siteConfig.githubUsername}`}
-            alt={`GitHub contribution graph for ${siteConfig.githubUsername}`}
-            loading="lazy"
-            decoding="async"
-            width={663}
-            height={104}
-            className="github-chart block h-auto w-full rounded-lg border border-[var(--color-line)] bg-[var(--color-surface-2)]/40 p-3"
-          />
+          {loading ? (
+            <div
+              className="h-[104px] animate-pulse rounded-lg border border-[var(--color-line)] bg-[var(--color-surface-2)]/40 p-3"
+              aria-label="Loading contribution graph"
+            />
+          ) : chartUnavailable ? (
+            <div className="flex h-[104px] items-center rounded-lg border border-[var(--color-line)] bg-[var(--color-surface-2)]/40 px-3 text-sm text-[var(--color-muted)]">
+              Contribution graph unavailable. View activity on GitHub.
+            </div>
+          ) : (
+            <div className="rounded-lg border border-[var(--color-line)] bg-[var(--color-surface-2)]/40 p-3">
+              <svg
+                viewBox="0 0 663 104"
+                width={663}
+                height={104}
+                role="img"
+                aria-label={`Contribution graph for ${siteConfig.githubUsername}`}
+                className="block h-auto w-full"
+              >
+                {WEEKDAYS.map(([row, label, y]) => (
+                  <text
+                    key={label}
+                    x={0}
+                    y={y}
+                    fontSize={9}
+                    style={{ fill: 'var(--color-muted)' }}
+                  >
+                    {label}
+                  </text>
+                ))}
+                {monthLabels.map(({ column, label }) => (
+                  <text
+                    key={`${label}-${column}`}
+                    x={27 + column * 12}
+                    y={10}
+                    fontSize={10}
+                    style={{ fill: 'var(--color-muted)' }}
+                  >
+                    {label}
+                  </text>
+                ))}
+                {weeks.flatMap((week, column) =>
+                  week.map((day, row) =>
+                    day ? (
+                      <rect
+                        key={day.date}
+                        x={27 + column * 12}
+                        y={20 + row * 12}
+                        width={10}
+                        height={10}
+                        rx={2}
+                        style={{
+                          fill: levelFill(day.level),
+                          stroke: day.level === 0 ? 'var(--color-line)' : 'none',
+                          strokeWidth: 0.5,
+                        }}
+                      />
+                    ) : null,
+                  ),
+                )}
+              </svg>
+            </div>
+          )}
+
+          <div className="mt-2 flex items-center justify-end gap-2 pr-3 text-xs text-[var(--color-muted)]">
+            <span>Less</span>
+            <div className="flex items-center gap-1" aria-hidden="true">
+              {LEVEL_MIXES.map((_, level) => (
+                <span
+                  key={level}
+                  className="h-3 w-3 rounded-[2px] border border-[var(--color-line)]/60"
+                  style={{ backgroundColor: levelFill(level) }}
+                />
+              ))}
+            </div>
+            <span>More</span>
+          </div>
         </div>
       </div>
     </div>

@@ -35,6 +35,13 @@
 
 :root {
   color-scheme: dark;
+
+  /* An empty contribution day: recessed neutral, never bright near-white. */
+  --color-chart-blank: color-mix(in srgb, var(--color-line) 45%, var(--color-surface-2));
+
+  /* One authored intro moment, shared by the veil and the hero entrance. */
+  --intro-total: 900ms;
+  --intro-offset: 720ms;
 }
 
 :root[data-theme="light"] {
@@ -143,10 +150,6 @@ main[tabindex='-1']:focus {
   outline: none;
 }
 
-html[data-theme='dark'] .github-chart {
-  filter: brightness(0.9) contrast(1.05);
-}
-
 @keyframes fade-up {
   from {
     opacity: 0;
@@ -159,27 +162,32 @@ html[data-theme='dark'] .github-chart {
 }
 
 .animate-in {
-  animation: fade-up 700ms cubic-bezier(0.22, 0.7, 0.2, 1) backwards;
+  animation: fade-up 700ms cubic-bezier(0.22, 0.7, 0.2, 1) var(--stagger, 0ms) backwards;
 }
 
 .animate-in--1 {
-  animation-delay: 80ms;
+  --stagger: 80ms;
 }
 
 .animate-in--2 {
-  animation-delay: 160ms;
+  --stagger: 160ms;
 }
 
 .animate-in--3 {
-  animation-delay: 240ms;
+  --stagger: 240ms;
 }
 
 .animate-in--4 {
-  animation-delay: 320ms;
+  --stagger: 320ms;
 }
 
 .animate-in--5 {
-  animation-delay: 400ms;
+  --stagger: 400ms;
+}
+
+/* The hero enters as the veil lifts, not behind it. */
+#home .animate-in {
+  animation-delay: calc(var(--intro-offset) + var(--stagger, 0ms));
 }
 
 .project-card {

@@ -1,0 +1,140 @@
+---
+// The Night Studio powers on: a brief veil carries the site's own signature,
+// a single blue line resolves, then the veil lifts into the hero. Pure CSS so
+// it replays on every full load (including refresh) and finishes even if
+// scripts fail. Reduced-motion visitors skip the choreography entirely.
+---
+
+<div class="intro" aria-hidden="true">
+  <div class="intro-center">
+    <p class="intro-mark">
+      <span class="intro-bracket">&lt;</span>Eduardo<span class="intro-bracket"> /&gt;</span>
+    </p>
+    <div class="intro-track"><span class="intro-line"></span></div>
+    <p class="intro-caption">Loading portfolio</p>
+  </div>
+</div>
+
+<style>
+  .intro {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    display: grid;
+    place-items: center;
+    /* Safe default: without CSS animation there is no veil to block content. */
+    visibility: hidden;
+    background:
+      radial-gradient(ellipse 80% 50% at 50% -10%, var(--color-bg-glow), transparent 60%),
+      var(--color-bg-2);
+    animation: intro-veil var(--intro-total) linear both;
+  }
+
+  .intro-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.25rem;
+    opacity: 0;
+    animation: intro-mark var(--intro-total) linear both;
+  }
+
+  .intro-mark {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    color: var(--color-text);
+  }
+
+  .intro-bracket {
+    color: var(--color-accent);
+  }
+
+  .intro-track {
+    width: 7.5rem;
+    height: 1px;
+    overflow: hidden;
+    border-radius: 9999px;
+    background: var(--color-line);
+  }
+
+  .intro-line {
+    display: block;
+    width: 100%;
+    height: 100%;
+    transform: scaleX(0);
+    transform-origin: left center;
+    border-radius: inherit;
+    background: var(--color-accent);
+    animation: intro-progress var(--intro-total) linear both;
+  }
+
+  .intro-caption {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+
+  @keyframes intro-veil {
+    0%,
+    65% {
+      transform: translateY(0);
+      visibility: visible;
+      animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    100% {
+      transform: translateY(-100%);
+      visibility: hidden;
+    }
+  }
+
+  @keyframes intro-mark {
+    0% {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+
+    12% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    67% {
+      opacity: 1;
+      transform: translateY(0);
+      animation-timing-function: ease-in;
+    }
+
+    82%,
+    100% {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+  }
+
+  @keyframes intro-progress {
+    0%,
+    16% {
+      transform: scaleX(0);
+      animation-timing-function: cubic-bezier(0.22, 0.7, 0.2, 1);
+    }
+
+    64%,
+    100% {
+      transform: scaleX(1);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .intro {
+      display: none;
+    }
+  }
+</style>
