@@ -143,7 +143,7 @@ const projects: Project[] = [
     links: [
       { label: 'Backend repository', value: 'https://github.com/psyche-ee/manna-backend' },
       { label: 'Frontend repository', value: 'https://github.com/psyche-ee/manna-frontend' },
-      { label: 'Live demo', value: '[URL unavailable]' },
+      { label: 'Live demo', value: 'https://manna-frontend-pink.vercel.app/login' },
     ],
   },
   {
