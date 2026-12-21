@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+﻿import { useEffect, useRef, useState } from 'react';
 import { Menu, Moon, Sun, X } from 'lucide-react';
 
 type Section = {
@@ -6,21 +6,26 @@ type Section = {
   label: string;
   href: string;
   showInNav: boolean;
+  kind: 'hash' | 'page';
 };
 
 const SECTIONS: Section[] = [
-  { id: 'home', label: 'Home', href: '#home', showInNav: false },
-  { id: 'about', label: 'About', href: '#about', showInNav: true },
-  { id: 'skills', label: 'Skills', href: '#skills', showInNav: true },
-  { id: 'projects', label: 'Projects', href: '#projects', showInNav: true },
-  { id: 'github', label: 'GitHub', href: '#github', showInNav: true },
-  { id: 'education', label: 'Education', href: '#education', showInNav: true },
-  { id: 'contact', label: 'Contact', href: '#contact', showInNav: true },
+  { id: 'home', label: 'Home', href: '#home', showInNav: false, kind: 'hash' },
+  { id: 'about', label: 'About', href: '#about', showInNav: true, kind: 'hash' },
+  { id: 'skills', label: 'Skills', href: '#skills', showInNav: true, kind: 'hash' },
+  { id: 'projects', label: 'Projects', href: '#projects', showInNav: true, kind: 'hash' },
+  { id: 'github', label: 'GitHub', href: '#github', showInNav: true, kind: 'hash' },
+  { id: 'education', label: 'Education', href: '#education', showInNav: true, kind: 'hash' },
+  { id: 'contact', label: 'Contact', href: '#contact', showInNav: true, kind: 'hash' },
 ];
 
 const NAV_SECTIONS = SECTIONS.filter((section) => section.showInNav);
 const HOME_SECTION = SECTIONS.find((section) => section.id === 'home')!;
 const CONTACT_SECTION = SECTIONS.find((section) => section.id === 'contact')!;
+
+const isHomePath = () =>
+  typeof window !== 'undefined' &&
+  (window.location.pathname === '/' || window.location.pathname === '/index.html');
 
 const syncHash = (href: string) => {
   const nextUrl = `${window.location.pathname}${window.location.search}${href}`;
@@ -43,6 +48,21 @@ export default function Navbar() {
   const restoreFocusRef = useRef(false);
 
   useEffect(() => {
+    if (!isHomePath()) {
+      const match = SECTIONS.find((s) => s.kind === 'page' && window.location.pathname.startsWith(s.href));
+      if (match) {
+        activeRef.current = match.id;
+        setActive(match.id);
+      } else if (window.location.pathname.startsWith('/projects')) {
+        activeRef.current = 'projects';
+        setActive('projects');
+      }
+      const onScroll = () => setScrolled(window.scrollY > 24);
+      onScroll();
+      window.addEventListener('scroll', onScroll, { passive: true });
+      return () => window.removeEventListener('scroll', onScroll);
+    }
+
     const clearNavigationLock = () => {
       isNavigatingRef.current = false;
       if (navTimeoutRef.current !== null) {
@@ -55,6 +75,7 @@ export default function Navbar() {
       let current = HOME_SECTION.id;
 
       for (const section of SECTIONS) {
+        if (section.id === 'home') continue;
         const element = document.getElementById(section.id);
         if (element && element.getBoundingClientRect().top <= 120) {
           current = section.id;
@@ -70,7 +91,7 @@ export default function Navbar() {
         setActive(current);
 
         const section = SECTIONS.find((item) => item.id === current);
-        if (section) syncHash(section.href);
+        if (section && section.kind === 'hash') syncHash(section.href);
       }
     };
 
@@ -185,31 +206,43 @@ export default function Navbar() {
     setTheme(next);
   };
 
-  const handleNav = (href: string) => {
+  const handleNav = (section: Section) => {
     restoreFocusRef.current = true;
     setOpen(false);
 
-    const section = SECTIONS.find((item) => item.href === href);
-    if (section) {
-      isNavigatingRef.current = true;
-      activeRef.current = section.id;
-      setActive(section.id);
-      syncHash(href);
-
-      if (navTimeoutRef.current !== null) {
-        window.clearTimeout(navTimeoutRef.current);
-      }
-      navTimeoutRef.current = window.setTimeout(() => {
-        isNavigatingRef.current = false;
-        navTimeoutRef.current = null;
-        syncToCurrentSectionRef.current();
-      }, 1000);
+    if (section.kind === 'page') {
+      window.location.href = section.href;
+      return;
     }
 
-    const el = document.querySelector(href);
+    if (!isHomePath()) {
+      window.location.href = `/${section.href}`;
+      return;
+    }
+
+    isNavigatingRef.current = true;
+    activeRef.current = section.id;
+    setActive(section.id);
+    syncHash(section.href);
+
+    if (navTimeoutRef.current !== null) {
+      window.clearTimeout(navTimeoutRef.current);
+    }
+    navTimeoutRef.current = window.setTimeout(() => {
+      isNavigatingRef.current = false;
+      navTimeoutRef.current = null;
+      syncToCurrentSectionRef.current();
+    }, 1000);
+
+    const el = document.querySelector(section.href);
     if (el) {
       el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
+  };
+
+  const hrefFor = (section: Section) => {
+    if (section.kind === 'page') return section.href;
+    return `/${section.href}`;
   };
 
   const themeButton = (className = '') => (
@@ -234,11 +267,12 @@ export default function Navbar() {
     >
       <nav aria-label="Primary" className="mx-auto flex h-[72px] max-w-6xl items-center justify-between px-5 sm:px-8 lg:px-10">
         <a
-          href={HOME_SECTION.href}
+          href="/"
           className="font-display text-lg font-bold tracking-tight text-[var(--color-text)]"
           onClick={(e) => {
+            if (!isHomePath()) return;
             e.preventDefault();
-            handleNav(HOME_SECTION.href);
+            handleNav(HOME_SECTION);
           }}
         >
           <span className="text-[var(--color-accent)]">&lt;</span>
@@ -252,11 +286,17 @@ export default function Navbar() {
             return (
               <a
                 key={section.id}
-                href={section.href}
+                href={hrefFor(section)}
                 aria-current={isActive ? 'page' : undefined}
                 onClick={(e) => {
+                  if (section.kind === 'page') {
+                    restoreFocusRef.current = true;
+                    setOpen(false);
+                    return;
+                  }
+                  if (!isHomePath()) return;
                   e.preventDefault();
-                  handleNav(section.href);
+                  handleNav(section);
                 }}
                 className={`relative inline-flex min-h-11 items-center text-sm font-medium transition-colors after:absolute after:bottom-1 after:left-0 after:h-0.5 after:w-full after:origin-left after:scale-x-0 after:rounded-full after:bg-[var(--color-accent)] after:transition-transform ${
                   isActive
@@ -270,10 +310,11 @@ export default function Navbar() {
           })}
           {themeButton()}
           <a
-            href={CONTACT_SECTION.href}
+            href={hrefFor(CONTACT_SECTION)}
             onClick={(e) => {
+              if (!isHomePath()) return;
               e.preventDefault();
-              handleNav(CONTACT_SECTION.href);
+              handleNav(CONTACT_SECTION);
             }}
             className="inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--color-accent)] px-4 py-2 text-sm font-semibold text-[var(--color-on-accent)] transition-transform hover:-translate-y-0.5 hover:bg-[var(--color-accent-hover)]"
           >
@@ -312,11 +353,15 @@ export default function Navbar() {
               return (
                 <a
                   key={section.id}
-                  href={section.href}
+                  href={hrefFor(section)}
                   aria-current={isActive ? 'page' : undefined}
                   onClick={(e) => {
+                    restoreFocusRef.current = true;
+                    setOpen(false);
+                    if (section.kind === 'page') return;
+                    if (!isHomePath()) return;
                     e.preventDefault();
-                    handleNav(section.href);
+                    handleNav(section);
                   }}
                   className={`rounded-lg px-3 py-3 text-sm font-medium transition-colors ${
                     isActive
@@ -329,10 +374,13 @@ export default function Navbar() {
               );
             })}
             <a
-              href={CONTACT_SECTION.href}
+              href={hrefFor(CONTACT_SECTION)}
               onClick={(e) => {
+                restoreFocusRef.current = true;
+                setOpen(false);
+                if (!isHomePath()) return;
                 e.preventDefault();
-                handleNav(CONTACT_SECTION.href);
+                handleNav(CONTACT_SECTION);
               }}
               className="mt-2 inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--color-accent)] px-4 py-2.5 text-sm font-semibold text-[var(--color-on-accent)]"
             >

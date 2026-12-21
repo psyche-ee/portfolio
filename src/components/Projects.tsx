@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
-import { ChevronDown, Layers, Smartphone } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowRight, ChevronDown, Layers, Smartphone } from 'lucide-react';
 
 type ProjectCategory = 'web' | 'mobile';
 
@@ -17,6 +17,7 @@ type Project = {
   features: string[];
   stack: string[];
   focus: string[];
+  images: string[];
   links?: ProjectLink[];
   note?: string;
 };
@@ -24,6 +25,12 @@ type Project = {
 const DEFAULT_LINKS: ProjectLink[] = [
   { label: 'Repository', value: '[URL unavailable]' },
   { label: 'Live demo', value: '[URL unavailable]' },
+];
+
+const PLACEHOLDER_IMAGES = [
+  '/images/projects/placeholder-1.svg',
+  '/images/projects/placeholder-2.svg',
+  '/images/projects/placeholder-3.svg',
 ];
 
 const projects: Project[] = [
@@ -52,11 +59,18 @@ const projects: Project[] = [
       'Frontend and backend integration',
       'Financial and operational workflows',
     ],
+    images: [
+      '/images/projects/restease/restease1.png',
+      '/images/projects/restease/restease2.png',
+      '/images/projects/restease/restease3.png',
+      '/images/projects/restease/restease4.png',
+      '/images/projects/restease/restease5.png',
+    ],
   },
   {
     name: 'TimeBud',
-    category: 'web',
-    label: 'Web Application / Productivity',
+    category: 'mobile',
+    label: 'Progressive Web Application / Productivity',
     type: 'Development project',
     description:
       'TimeBud is a time tracking and attendance management application designed to help users monitor working hours, breaks, and productivity. The project focuses on simplifying time tracking while providing useful information about work duration, attendance, and earnings.',
@@ -74,6 +88,11 @@ const projects: Project[] = [
       'Authentication and data validation',
       'Frontend and backend integration',
       'Time tracking logic',
+    ],
+    images: [
+      '/images/projects/timebud/timebud1.jpg',
+      '/images/projects/timebud/timebud2.jpg',
+      '/images/projects/timebud/timebud3.jpg',
     ],
     links: [
       { label: 'Backend repository', value: 'https://github.com/psyche-ee/timebud-backend' },
@@ -115,6 +134,12 @@ const projects: Project[] = [
       'Project-based role management',
       'Frontend and backend integration',
     ],
+    images: [
+      '/images/projects/manna/manna1.png',
+      '/images/projects/manna/manna2.png',
+      '/images/projects/manna/manna3.png',
+      '/images/projects/manna/manna4.png',
+    ],
     links: [
       { label: 'Backend repository', value: 'https://github.com/psyche-ee/manna-backend' },
       { label: 'Frontend repository', value: 'https://github.com/psyche-ee/manna-frontend' },
@@ -123,7 +148,7 @@ const projects: Project[] = [
   },
   {
     name: 'EcoQuest',
-    category: 'web',
+    category: 'mobile',
     label: 'Client Project / Educational Web Game',
     type: 'Client-based project',
     description:
@@ -141,6 +166,11 @@ const projects: Project[] = [
       'Responsive interface design',
       'Interactive game UI development',
       'Component-based frontend architecture',
+    ],
+    images: [
+      '/images/projects/ecoquest/ecoquest1.jpg',
+      '/images/projects/ecoquest/ecoquest2.jpg',
+      '/images/projects/ecoquest/ecoquest3.jpg',
     ],
     links: [
       { label: 'Repository', value: 'https://github.com/psyche-ee/ecoquest' },
@@ -192,6 +222,12 @@ const projects: Project[] = [
       'AI-assisted image workflows',
       'Map-based location features',
     ],
+    images: [
+      '/images/projects/pawprint/pawprint1.jpg',
+      '/images/projects/pawprint/pawprint2.jpg',
+      '/images/projects/pawprint/pawprint3.jpg',
+      '/images/projects/pawprint/pawprint4.jpg',
+    ],
     links: [
       { label: 'Repository', value: 'https://github.com/bunokent/pawprint' },
     ],
@@ -209,18 +245,27 @@ const projects: Project[] = [
       'Modern, minimal mobile interface',
       'Reusable component-based UI',
     ],
-    stack: ['React Native', 'Expo SDK 54', 'Firebase', 'Cloudinary', 'NativeWind', 'TypeScript'],
+    stack: ['React Native', 'Expo SDK 58', 'Firebase', 'Cloudinary', 'NativeWind', 'TypeScript'],
     focus: [
       'Cross-platform mobile development',
       'Firebase integration',
       'Cloud-based image management',
       'Mobile UI development',
     ],
+    images: [
+      '/images/projects/wedsnap/wedsnap1.jpg',
+      '/images/projects/wedsnap/wedsnap2.jpg',
+      '/images/projects/wedsnap/wedsnap3.jpg',
+      '/images/projects/wedsnap/wedsnap4.jpg',
+      '/images/projects/wedsnap/wedsnap5.jpg',
+    ],
     links: [
       { label: 'Repository', value: 'https://github.com/psyche-ee/WedSnap' },
     ],
   },
 ];
+
+const FEATURED_PROJECTS = ['RestEase', 'ManNa', 'EcoQuest'] as const;
 
 const filters = [
   { id: 'all', label: 'All Projects' },
@@ -235,14 +280,167 @@ function ProjectIcon({ category }: { category: ProjectCategory }) {
   return <Layers size={18} className="text-[var(--color-accent)]" />;
 }
 
-export default function Projects() {
+function ProjectPreview({
+  images,
+  category,
+  name,
+}: {
+  images: string[];
+  category: ProjectCategory;
+  name: string;
+}) {
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [isHovering, setIsHovering] = useState(false);
+  const timerRef = useRef<number | null>(null);
+  const frameRef = useRef<HTMLDivElement | null>(null);
+
+  const stop = () => {
+    if (timerRef.current !== null) {
+      window.clearInterval(timerRef.current);
+      timerRef.current = null;
+    }
+  };
+
+  const prefersReducedMotion = () =>
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const start = () => {
+    if (images.length <= 1 || prefersReducedMotion()) return;
+    stop();
+    timerRef.current = window.setInterval(() => {
+      setActiveIndex((i) => (i + 1) % images.length);
+    }, 1400);
+  };
+
+  useEffect(() => () => stop(), []);
+
+  const handleEnter = () => {
+    setIsHovering(true);
+    if (images.length > 1 && !prefersReducedMotion()) {
+      setActiveIndex((i) => (i + 1) % images.length);
+      start();
+    }
+  };
+
+  const handleLeave = () => {
+    setIsHovering(false);
+    stop();
+    setActiveIndex(0);
+  };
+
+  const isMobile = category === 'mobile';
+
+  return (
+    <div className="mb-8">
+      <p className="mb-4 text-xs font-semibold tracking-[0.12em] uppercase text-[var(--color-heading)]">
+        Preview
+      </p>
+      <div
+        ref={frameRef}
+        className={`mx-auto outline-none ${isMobile ? 'max-w-[220px] sm:max-w-[260px]' : 'max-w-3xl'}`}
+        onMouseEnter={handleEnter}
+        onMouseLeave={handleLeave}
+        onFocus={handleEnter}
+        onBlur={(e) => {
+          if (!frameRef.current?.contains(e.relatedTarget as Node | null)) handleLeave();
+        }}
+        tabIndex={0}
+        role="group"
+        aria-roledescription="image carousel"
+        aria-label={`${name} preview images. Hover or focus to slide through previews.`}
+      >
+        {isMobile ? (
+          <div className="rounded-[2rem] border border-[var(--color-line)] bg-[var(--color-surface-2)] p-2">
+            <div className="relative aspect-[9/19] overflow-hidden rounded-[1.45rem] border border-[var(--color-line)]/80 bg-[var(--color-bg-2)]">
+              <div
+                className="pointer-events-none absolute left-1/2 top-2 z-10 h-1.5 w-14 -translate-x-1/2 rounded-full bg-[var(--color-line-strong)]/45"
+                aria-hidden="true"
+              />
+              {images.map((src, i) => (
+                <img
+                  key={src}
+                  src={src}
+                  alt={`${name} screen ${i + 1} of ${images.length}`}
+                  loading="lazy"
+                  draggable={false}
+                  className={`absolute inset-0 h-full w-full object-cover transition-all duration-500 ease-out motion-reduce:transition-none ${
+                    i === activeIndex ? 'translate-x-0 opacity-100' : 'translate-x-3 opacity-0'
+                  }`}
+                />
+              ))}
+            </div>
+          </div>
+        ) : (
+          <div>
+            <div className="rounded-t-xl border border-b-0 border-[var(--color-line)] bg-[var(--color-surface-2)] p-2 sm:p-3">
+              <div className="flex items-center gap-1.5 px-1 pb-2" aria-hidden="true">
+                <span className="h-2 w-2 rounded-full bg-[var(--color-line-strong)]/60" />
+                <span className="h-2 w-2 rounded-full bg-[var(--color-line-strong)]/40" />
+                <span className="h-2 w-2 rounded-full bg-[var(--color-line-strong)]/40" />
+              </div>
+              <div className="relative aspect-[16/10] overflow-hidden rounded-md border border-[var(--color-line)]/80 bg-[var(--color-bg-2)]">
+                {images.map((src, i) => (
+                  <img
+                    key={src}
+                    src={src}
+                    alt={`${name} screen ${i + 1} of ${images.length}`}
+                    loading="lazy"
+                    draggable={false}
+                    className={`absolute inset-0 h-full w-full object-cover transition-all duration-500 ease-out motion-reduce:transition-none ${
+                      i === activeIndex ? 'translate-x-0 opacity-100' : 'translate-x-3 opacity-0'
+                    }`}
+                  />
+                ))}
+              </div>
+            </div>
+            <div className="relative mx-auto h-3 w-[98%] rounded-b-lg border border-t-0 border-[var(--color-line)] bg-[var(--color-surface)]">
+              <div className="absolute left-1/2 top-1 h-1 w-14 -translate-x-1/2 rounded-full bg-[var(--color-line-strong)]/50" />
+            </div>
+            <div className="mx-auto h-1.5 w-[22%] rounded-b-md bg-[var(--color-line)]/60" />
+          </div>
+        )}
+
+        <div className="mt-3 flex items-center justify-center gap-2">
+          {images.map((_, i) => (
+            <button
+              key={i}
+              type="button"
+              aria-label={`Show ${name} preview ${i + 1}`}
+              aria-pressed={i === activeIndex}
+              onClick={() => {
+                stop();
+                setActiveIndex(i);
+              }}
+              className={`h-2.5 rounded-full transition-all duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)] motion-reduce:transition-none ${
+                i === activeIndex
+                  ? 'w-6 bg-[var(--color-accent)]'
+                  : 'w-2.5 bg-[var(--color-line-strong)]/60 hover:bg-[var(--color-line-strong)]'
+              }`}
+            />
+          ))}
+        </div>
+        <p className="mt-2 text-center text-[11px] tracking-wide text-[var(--color-faint)]">
+          <span className="hidden sm:inline">{isHovering ? 'Sliding through previews' : 'Hover to slide previews'}</span>
+          <span className="sm:hidden">{isHovering ? 'Sliding through previews' : 'Tap dots to preview'}</span>
+        </p>
+      </div>
+    </div>
+  );
+}
+
+export default function Projects({ featuredOnly = false }: { featuredOnly?: boolean }) {
   const [active, setActive] = useState<FilterId>('all');
   const [expanded, setExpanded] = useState<string>('RestEase');
 
-  const visible = useMemo(
-    () => (active === 'all' ? projects : projects.filter((p) => p.category === active)),
-    [active],
-  );
+  const visible = useMemo(() => {
+    const base = featuredOnly
+      ? FEATURED_PROJECTS.map((name) => projects.find((project) => project.name === name)).filter(
+          (project): project is Project => Boolean(project),
+        )
+      : projects;
+
+    return active === 'all' ? base : base.filter((project) => project.category === active);
+  }, [active, featuredOnly]);
 
   useEffect(() => {
     if (expanded && !visible.some((project) => project.name === expanded)) {
@@ -252,26 +450,28 @@ export default function Projects() {
 
   return (
     <div>
-      <div className="animate-in mb-8 flex flex-wrap gap-2" role="group" aria-label="Filter projects">
-        {filters.map((filter) => {
-          const isActive = active === filter.id;
-          return (
-            <button
-              key={filter.id}
-              type="button"
-              aria-pressed={isActive}
-              onClick={() => setActive(filter.id)}
-              className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-full px-5 py-2.5 text-sm font-medium transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)] ${
-                isActive
-                  ? 'bg-[var(--color-accent)] text-[var(--color-on-accent)]'
-                  : 'border border-[var(--color-line)] bg-[var(--color-surface)]/60 text-[var(--color-muted)] hover:border-[var(--color-line-strong)] hover:text-[var(--color-text)]'
-              }`}
-            >
-              {filter.label}
-            </button>
-          );
-        })}
-      </div>
+      {!featuredOnly && (
+        <div className="animate-in mb-8 flex flex-wrap gap-2" role="group" aria-label="Filter projects">
+          {filters.map((filter) => {
+            const isActive = active === filter.id;
+            return (
+              <button
+                key={filter.id}
+                type="button"
+                aria-pressed={isActive}
+                onClick={() => setActive(filter.id)}
+                className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-full px-5 py-2.5 text-sm font-medium transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)] ${
+                  isActive
+                    ? 'bg-[var(--color-accent)] text-[var(--color-on-accent)]'
+                    : 'border border-[var(--color-line)] bg-[var(--color-surface)]/60 text-[var(--color-muted)] hover:border-[var(--color-line-strong)] hover:text-[var(--color-text)]'
+                }`}
+              >
+                {filter.label}
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       <div className="grid gap-6">
         {visible.map((project, index) => {
@@ -323,6 +523,7 @@ export default function Projects() {
                   id={`project-${project.name}`}
                   className="border-t border-[var(--color-line)] px-6 pb-6 pt-6 sm:px-7 sm:pb-7"
                 >
+                  <ProjectPreview images={project.images} category={project.category} name={project.name} />
                   <div className="grid gap-8 lg:grid-cols-2">
                     <div>
                       <h4 className="text-sm font-semibold tracking-[0.12em] uppercase text-[var(--color-heading)]">
@@ -418,6 +619,18 @@ export default function Projects() {
           );
         })}
       </div>
+
+      {featuredOnly && (
+        <div className="mt-10 flex justify-center">
+          <a
+            href="/projects"
+            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[var(--color-line)] bg-[var(--color-overlay)] px-6 py-3 text-sm font-semibold text-[var(--color-text)] transition-all hover:-translate-y-0.5 hover:border-[var(--color-line-strong)] hover:bg-[var(--color-overlay-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
+          >
+            View more projects
+            <ArrowRight size={16} aria-hidden="true" />
+          </a>
+        </div>
+      )}
     </div>
   );
 }
