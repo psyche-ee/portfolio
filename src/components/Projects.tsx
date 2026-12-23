@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, ChevronDown, Layers, Smartphone } from 'lucide-react';
+import { ChevronDown, Layers, Smartphone } from 'lucide-react';
 
 type ProjectCategory = 'web' | 'mobile';
 
@@ -117,12 +117,10 @@ const projects: Project[] = [
       'Team collaboration',
     ],
     stack: [
-      'C#',
-      '.NET',
-      'ASP.NET Core Web API',
+      'ASP .NET Core Web API (.NET 10)',
       'Entity Framework Core',
       'PostgreSQL',
-      'React',
+      'React 19',
       'TypeScript',
       'Vite',
       'Tailwind CSS v4',
@@ -183,13 +181,14 @@ const projects: Project[] = [
     label: 'Academic Project / Pet Web Application',
     type: 'Collaborative academic project (co-created)',
     description:
-      'PawPrint is a pet-focused web application featuring secure photo storage, short-lived signed URLs, background image and flyer processing, location search, and an interactive public map.',
+      'PawPrint is a pet-focused web application designed to help users report lost and found pets and discover pets available for adoption. It features location-based listings, an interactive public map, secure photo storage, and automated image and flyer processing.',
     features: [
-      'Secure pet photo storage',
-      'Short-lived signed URLs for protected media access',
-      'Background image and flyer processing',
-      'Location search for pet-related listings',
+      'Lost and found pet listings',
+      'Pet adoption listings',
+      'Location-based pet discovery',
       'Interactive public map',
+      'Secure pet photo storage using short-lived signed URLs',
+      'Background image and flyer processing',
     ],
     stack: [
       'React 19',
@@ -238,12 +237,13 @@ const projects: Project[] = [
     label: 'Mobile Application',
     type: 'Mobile application project',
     description:
-      'WedSnap is a mobile application concept focused on wedding and event-related experiences. The application uses a modern, minimal interface and cloud-based services to support its mobile functionality.',
+      'WedSnap is a mobile application designed to centralize wedding photo uploads, allowing guests to contribute and share event photos in one place. It uses invite-code-based guest onboarding and cloud services for convenient photo storage and management.',
     features: [
-      'Wedding and event-focused mobile experience',
-      'Cloud-based image management',
-      'Modern, minimal mobile interface',
-      'Reusable component-based UI',
+      'Centralized wedding photo uploads',
+      'Invite-code-based guest onboarding',
+      'Wedding event details',
+      'Cloud-based photo storage and management',
+      'Cross-platform mobile experience',
     ],
     stack: ['React Native', 'Expo SDK 58', 'Firebase', 'Cloudinary', 'NativeWind', 'TypeScript'],
     focus: [
@@ -265,8 +265,6 @@ const projects: Project[] = [
   },
 ];
 
-const FEATURED_PROJECTS = ['RestEase', 'ManNa', 'EcoQuest'] as const;
-
 const filters = [
   { id: 'all', label: 'All Projects' },
   { id: 'web', label: 'Web' },
@@ -278,6 +276,45 @@ type FilterId = (typeof filters)[number]['id'];
 function ProjectIcon({ category }: { category: ProjectCategory }) {
   if (category === 'mobile') return <Smartphone size={18} className="text-[var(--color-accent)]" />;
   return <Layers size={18} className="text-[var(--color-accent)]" />;
+}
+
+function KeyFeatures({ id, items }: { id: string; items: string[] }) {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <div className="mt-5">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        aria-controls={id}
+        className="group inline-flex min-h-11 items-center gap-2 rounded-sm text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
+      >
+        <h4 className="text-sm font-semibold tracking-[0.12em] uppercase text-[var(--color-heading)]">
+          Key features
+        </h4>
+        <span className="inline-flex items-center gap-1 text-[11px] font-medium tracking-wide text-[var(--color-muted)] transition-colors group-hover:text-[var(--color-text)]">
+          <span>{open ? 'Hide' : 'Show'}</span>
+          <ChevronDown
+            size={14}
+            aria-hidden="true"
+            className={`transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
+          />
+        </span>
+      </button>
+
+      {open && (
+        <ul id={id} className="mt-4 space-y-3">
+          {items.map((item) => (
+            <li key={item} className="flex items-start gap-3 text-sm leading-7 text-[var(--color-muted)]">
+              <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--color-accent)]"></span>
+              <span>{item}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
 }
 
 function ProjectPreview({
@@ -332,12 +369,9 @@ function ProjectPreview({
 
   return (
     <div className="mb-8">
-      <p className="mb-4 text-xs font-semibold tracking-[0.12em] uppercase text-[var(--color-heading)]">
-        Preview
-      </p>
       <div
         ref={frameRef}
-        className={`mx-auto outline-none ${isMobile ? 'max-w-[220px] sm:max-w-[260px]' : 'max-w-3xl'}`}
+        className={`mx-auto outline-none ${isMobile ? 'max-w-[180px] sm:max-w-[210px] lg:max-w-[280px] xl:max-w-[300px]' : 'max-w-lg lg:max-w-none'}`}
         onMouseEnter={handleEnter}
         onMouseLeave={handleLeave}
         onFocus={handleEnter}
@@ -428,67 +462,45 @@ function ProjectPreview({
   );
 }
 
-export default function Projects({ featuredOnly = false }: { featuredOnly?: boolean }) {
+export default function Projects() {
   const [active, setActive] = useState<FilterId>('all');
-  const [expanded, setExpanded] = useState<string>('RestEase');
 
   const visible = useMemo(() => {
-    const base = featuredOnly
-      ? FEATURED_PROJECTS.map((name) => projects.find((project) => project.name === name)).filter(
-          (project): project is Project => Boolean(project),
-        )
-      : projects;
-
-    return active === 'all' ? base : base.filter((project) => project.category === active);
-  }, [active, featuredOnly]);
-
-  useEffect(() => {
-    if (expanded && !visible.some((project) => project.name === expanded)) {
-      setExpanded('');
-    }
-  }, [expanded, visible]);
+    return active === 'all' ? projects : projects.filter((project) => project.category === active);
+  }, [active]);
 
   return (
     <div>
-      {!featuredOnly && (
-        <div className="animate-in mb-8 flex flex-wrap gap-2" role="group" aria-label="Filter projects">
-          {filters.map((filter) => {
-            const isActive = active === filter.id;
-            return (
-              <button
-                key={filter.id}
-                type="button"
-                aria-pressed={isActive}
-                onClick={() => setActive(filter.id)}
-                className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-full px-5 py-2.5 text-sm font-medium transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)] ${
-                  isActive
-                    ? 'bg-[var(--color-accent)] text-[var(--color-on-accent)]'
-                    : 'border border-[var(--color-line)] bg-[var(--color-surface)]/60 text-[var(--color-muted)] hover:border-[var(--color-line-strong)] hover:text-[var(--color-text)]'
-                }`}
-              >
-                {filter.label}
-              </button>
-            );
-          })}
-        </div>
-      )}
+      <div className="animate-in mb-8 flex flex-wrap gap-2" role="group" aria-label="Filter projects">
+        {filters.map((filter) => {
+          const isActive = active === filter.id;
+          return (
+            <button
+              key={filter.id}
+              type="button"
+              aria-pressed={isActive}
+              onClick={() => setActive(filter.id)}
+              className={`inline-flex min-h-11 min-w-11 items-center justify-center rounded-full px-5 py-2.5 text-sm font-medium transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)] ${
+                isActive
+                  ? 'bg-[var(--color-accent)] text-[var(--color-on-accent)]'
+                  : 'border border-[var(--color-line)] bg-[var(--color-surface)]/60 text-[var(--color-muted)] hover:border-[var(--color-line-strong)] hover:text-[var(--color-text)]'
+              }`}
+            >
+              {filter.label}
+            </button>
+          );
+        })}
+      </div>
 
       <div className="grid gap-6">
-        {visible.map((project, index) => {
-          const isOpen = expanded === project.name;
-          return (
-            <article
-              key={project.name}
-              style={{ animationDelay: `${index * 60}ms` }}
-              className="card hover-lift project-card"
-            >
-              <button
-                type="button"
-                onClick={() => setExpanded(isOpen ? '' : project.name)}
-                className="flex w-full items-start justify-between gap-4 p-6 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[var(--color-accent)] sm:p-7"
-                aria-expanded={isOpen}
-                aria-controls={isOpen ? `project-${project.name}` : undefined}
-              >
+        {visible.map((project, index) => (
+          <article
+            key={project.name}
+            style={{ animationDelay: `${index * 60}ms` }}
+            className="card hover-lift project-card"
+          >
+            <div className="lg:grid lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:items-start lg:gap-x-8">
+              <div className="p-6 sm:p-7">
                 <div className="min-w-0">
                   <div className="mb-3 flex flex-wrap items-center gap-3">
                     <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--color-line)] bg-[var(--color-surface-2)]" aria-hidden="true">
@@ -501,136 +513,77 @@ export default function Projects({ featuredOnly = false }: { featuredOnly?: bool
                   <h3 className="font-display text-2xl font-bold tracking-tight text-[var(--color-text)]">
                     {project.name}
                   </h3>
-                  <p className="mt-3 max-w-3xl text-sm leading-7 text-[var(--color-muted)] sm:text-base">
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {project.stack.map((item) => (
+                      <span
+                        key={item}
+                        className="rounded-full border border-[var(--color-line-strong)] bg-[var(--color-surface-2)] px-3 py-1.5 text-xs font-medium text-[var(--color-subtext)]"
+                      >
+                        {item}
+                      </span>
+                    ))}
+                  </div>
+                  <p className="mt-4 max-w-3xl text-justify text-sm leading-7 text-[var(--color-muted)] sm:text-base">
                     {project.description}
                   </p>
+                  <KeyFeatures id={`project-${project.name}-features`} items={project.features} />
                   <p className="mt-4 text-xs font-medium tracking-wide text-[var(--color-subtle)]">
                     {project.type}
                   </p>
                 </div>
-                <span className="mt-1 inline-flex shrink-0 items-center gap-2 text-xs font-medium text-[var(--color-accent)]">
-                  <span className="hidden sm:inline">{isOpen ? 'Hide details' : 'View details'}</span>
-                  <ChevronDown
-                    size={18}
-                    aria-hidden="true"
-                    className={`transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
-                  />
-                </span>
-              </button>
+              </div>
 
-              {isOpen && (
-                <div
-                  id={`project-${project.name}`}
-                  className="border-t border-[var(--color-line)] px-6 pb-6 pt-6 sm:px-7 sm:pb-7"
-                >
-                  <ProjectPreview images={project.images} category={project.category} name={project.name} />
-                  <div className="grid gap-8 lg:grid-cols-2">
-                    <div>
-                      <h4 className="text-sm font-semibold tracking-[0.12em] uppercase text-[var(--color-heading)]">
-                        Key features
-                      </h4>
-                      <ul className="mt-4 space-y-3">
-                        {project.features.map((feature) => (
-                          <li key={feature} className="flex items-start gap-3 text-sm leading-7 text-[var(--color-muted)]">
-                            <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--color-accent)]"></span>
-                            <span>{feature}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
+              <div className="border-t border-[var(--color-line)] px-6 pt-6 sm:px-7 lg:col-start-2 lg:row-start-1 lg:border-t-0 lg:px-0 lg:pr-7 lg:pt-7">
+                <ProjectPreview images={project.images} category={project.category} name={project.name} />
+              </div>
 
-                    <div className="space-y-6">
-                      <div>
-                        <h4 className="text-sm font-semibold tracking-[0.12em] uppercase text-[var(--color-heading)]">
-                          Technology stack
-                        </h4>
-                        <div className="mt-4 flex flex-wrap gap-2">
-                          {project.stack.map((item) => (
-                            <span
-                              key={item}
-                              className="rounded-full border border-[var(--color-line-strong)] bg-[var(--color-surface-2)] px-3 py-1.5 text-xs font-medium text-[var(--color-subtext)]"
-                            >
-                              {item}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-
-                      <div>
-                        <h4 className="text-sm font-semibold tracking-[0.12em] uppercase text-[var(--color-heading)]">
-                          Development focus
-                        </h4>
-                        <ul className="mt-4 space-y-2">
-                          {project.focus.map((item) => (
-                            <li key={item} className="flex items-start gap-3 text-sm leading-7 text-[var(--color-muted)]">
-                              <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--color-accent-hover)]/80"></span>
-                              <span>{item}</span>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    </div>
-                  </div>
-
+              <div className="px-6 pb-6 sm:px-7 sm:pb-7 lg:col-span-2">
+                <div className="lg:border-t lg:border-[var(--color-line)] lg:pt-6">
                   {project.note && (
-                    <p className="mt-6 rounded-xl border border-[var(--color-line)] bg-[var(--color-surface-2)]/70 px-4 py-4 text-sm leading-7 text-[var(--color-subtext)]">
+                    <p className="mt-6 rounded-xl border border-[var(--color-line)] bg-[var(--color-surface-2)]/70 px-4 py-4 text-sm leading-7 text-[var(--color-subtext)] lg:mt-0">
                       <span className="font-medium text-[var(--color-heading)]">Note: </span>
                       {project.note}
                     </p>
                   )}
 
-                  <div className="mt-6 flex flex-col items-start gap-2 border-t border-[var(--color-line)] pt-5 text-sm">
+                  <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-[var(--color-line)] pt-5">
                     {(project.links ?? DEFAULT_LINKS).map((link) => {
                       const isUrl = /^https?:\/\//i.test(link.value);
-                      const isPlaceholder = !isUrl;
+                      const baseClass =
+                        'inline-flex min-h-11 items-center justify-center rounded-full px-5 py-2.5 text-sm font-medium transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]';
+
+                      if (isUrl) {
+                        return (
+                          <a
+                            key={link.label}
+                            href={link.value}
+                            target="_blank"
+                            rel="noreferrer noopener"
+                            className={`${baseClass} border border-[var(--color-line)] bg-[var(--color-surface)]/60 text-[var(--color-text)] hover:-translate-y-0.5 hover:border-[var(--color-line-strong)] hover:bg-[var(--color-overlay-hover)]`}
+                          >
+                            {link.label}
+                          </a>
+                        );
+                      }
 
                       return (
-                        <a
+                        <button
                           key={link.label}
-                          href={isUrl ? link.value : '#'}
-                          target={isUrl ? '_blank' : undefined}
-                          rel={isUrl ? 'noreferrer noopener' : undefined}
-                          onClick={isPlaceholder ? (event) => event.preventDefault() : undefined}
-                          aria-disabled={isPlaceholder || undefined}
-                          tabIndex={isPlaceholder ? -1 : undefined}
-                          className={`inline-flex min-h-11 flex-wrap items-center gap-x-2 gap-y-1 rounded-sm py-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)] ${
-                            isPlaceholder
-                              ? 'cursor-default text-[var(--color-subtle)]'
-                              : 'text-[var(--color-muted)] hover:text-[var(--color-text)]'
-                          }`}
+                          type="button"
+                          disabled
+                          className={`${baseClass} cursor-not-allowed border border-[var(--color-line)] bg-[var(--color-surface)]/40 text-[var(--color-subtle)] opacity-70`}
                         >
-                          <span className="font-medium text-[var(--color-subtext)]">{link.label}:</span>
-                          <span
-                            className={`[overflow-wrap:anywhere] ${
-                              isPlaceholder
-                                ? ''
-                                : 'text-[var(--color-accent)] underline decoration-[var(--color-accent-border)] underline-offset-4'
-                            }`}
-                          >
-                            {link.value}
-                          </span>
-                        </a>
+                          {link.label}
+                        </button>
                       );
                     })}
                   </div>
                 </div>
-              )}
-            </article>
-          );
-        })}
+              </div>
+            </div>
+          </article>
+        ))}
       </div>
-
-      {featuredOnly && (
-        <div className="mt-10 flex justify-center">
-          <a
-            href="/projects"
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[var(--color-line)] bg-[var(--color-overlay)] px-6 py-3 text-sm font-semibold text-[var(--color-text)] transition-all hover:-translate-y-0.5 hover:border-[var(--color-line-strong)] hover:bg-[var(--color-overlay-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
-          >
-            View more projects
-            <ArrowRight size={16} aria-hidden="true" />
-          </a>
-        </div>
-      )}
     </div>
   );
 }

@@ -13,6 +13,7 @@ const SECTIONS: Section[] = [
   { id: 'home', label: 'Home', href: '#home', showInNav: false, kind: 'hash' },
   { id: 'about', label: 'About', href: '#about', showInNav: true, kind: 'hash' },
   { id: 'skills', label: 'Skills', href: '#skills', showInNav: true, kind: 'hash' },
+  { id: 'experience', label: 'Experience', href: '#experience', showInNav: true, kind: 'hash' },
   { id: 'projects', label: 'Projects', href: '#projects', showInNav: true, kind: 'hash' },
   { id: 'github', label: 'GitHub', href: '#github', showInNav: true, kind: 'hash' },
   { id: 'education', label: 'Education', href: '#education', showInNav: true, kind: 'hash' },
@@ -53,9 +54,6 @@ export default function Navbar() {
       if (match) {
         activeRef.current = match.id;
         setActive(match.id);
-      } else if (window.location.pathname.startsWith('/projects')) {
-        activeRef.current = 'projects';
-        setActive('projects');
       }
       const onScroll = () => setScrolled(window.scrollY > 24);
       onScroll();
@@ -265,7 +263,7 @@ export default function Navbar() {
           : 'bg-transparent'
       }`}
     >
-      <nav aria-label="Primary" className="mx-auto flex h-[72px] max-w-6xl items-center justify-between px-5 sm:px-8 lg:px-10">
+      <nav aria-label="Primary" className="mx-auto flex h-[72px] max-w-6xl items-center justify-between px-5 sm:px-8 lg:px-10 xl:max-w-7xl 2xl:max-w-[90rem]">
         <a
           href="/"
           className="font-display text-lg font-bold tracking-tight text-[var(--color-text)]"
@@ -280,7 +278,7 @@ export default function Navbar() {
           <span className="text-[var(--color-accent)]"> /&gt;</span>
         </a>
 
-        <div className="hidden items-center gap-8 md:flex">
+        <div className="hidden items-center gap-5 lg:gap-8 md:flex">
           {NAV_SECTIONS.map((section) => {
             const isActive = active === section.id;
             return (
@@ -318,7 +316,7 @@ export default function Navbar() {
             }}
             className="inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--color-accent)] px-4 py-2 text-sm font-semibold text-[var(--color-on-accent)] transition-transform hover:-translate-y-0.5 hover:bg-[var(--color-accent-hover)]"
           >
-            Let's talk
+            Contact me
           </a>
         </div>
 
@@ -384,7 +382,7 @@ export default function Navbar() {
               }}
               className="mt-2 inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--color-accent)] px-4 py-2.5 text-sm font-semibold text-[var(--color-on-accent)]"
             >
-              Let's talk
+              Contact me
             </a>
           </div>
         </div>

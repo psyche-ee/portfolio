@@ -4,6 +4,7 @@ import Navbar from '../components/Navbar';
 import Hero from '../components/Hero.astro';
 import About from '../components/About.astro';
 import Skills from '../components/Skills.astro';
+import Experience from '../components/Experience.astro';
 import Projects from '../components/Projects';
 import GitHubActivity from '../components/GitHubActivity';
 import Education from '../components/Education.astro';
@@ -17,24 +18,26 @@ import Footer from '../components/Footer.astro';
     <Hero />
     <About />
     <Skills />
+    <Experience />
     <section id="projects" class="section-wrap py-20 sm:py-24">
       <div class="section-heading reveal">
         <p class="section-label">Projects</p>
-        <h2 class="section-title">Selected projects</h2>
+        <h2 class="section-title">Projects that show how I learn and build</h2>
         <p class="mt-4 text-base leading-8 text-[var(--color-muted)]">
-          A selection of academic, personal, collaborative, and client-based projects that reflect
-          my hands-on experience in full-stack development, database design, and practical
-          problem-solving.
+          A collection of academic, personal, collaborative, and client-based projects that show my
+          hands-on development experience, problem-solving approach, and ability to work across the
+          stack.
         </p>
       </div>
-      <Projects client:visible featuredOnly />
+      <Projects client:visible />
     </section>
     <section id="github" class="section-wrap py-20 sm:py-24">
       <div class="section-heading reveal">
         <p class="section-label">GitHub</p>
         <h2 class="section-title">GitHub activity</h2>
         <p class="mt-4 text-base leading-8 text-[var(--color-muted)]">
-          A snapshot of my public GitHub activity, including total commits and contribution history.
+          A snapshot of my public GitHub activity and consistency in building, learning, and
+          improving through code.
         </p>
       </div>
       <div class="reveal reveal--1">

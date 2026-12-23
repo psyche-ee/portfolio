@@ -108,7 +108,7 @@
 
 @layer utilities {
   .section-wrap {
-    @apply mx-auto w-full max-w-6xl px-5 sm:px-8 lg:px-10;
+    @apply mx-auto w-full max-w-6xl px-5 sm:px-8 lg:px-10 xl:max-w-7xl 2xl:max-w-[90rem];
   }
 
   .section-label {
@@ -116,11 +116,11 @@
   }
 
   .section-title {
-    @apply font-display text-3xl font-bold tracking-tight text-[var(--color-text)] sm:text-4xl;
+    @apply font-display text-3xl font-bold tracking-tight text-[var(--color-text)] sm:text-4xl lg:text-[2.75rem] lg:leading-[1.15];
   }
 
   .section-heading {
-    @apply mb-10 max-w-2xl;
+    @apply mb-10 max-w-2xl lg:max-w-3xl;
   }
 
   .card {
