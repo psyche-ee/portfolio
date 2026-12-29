@@ -8,8 +8,9 @@ const portrait = {
 };
 ---
 
-<section id="home" class="section-wrap relative pt-28 pb-16 sm:pt-40 sm:pb-24 lg:pt-44 lg:pb-28">
-  <div class="grid items-center gap-14 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:gap-10">
+<section id="home" class="section-wrap relative overflow-hidden pt-28 pb-16 sm:pt-40 sm:pb-24 lg:pt-44 lg:pb-28">
+  <canvas class="hero-cursor-trail" aria-hidden="true"></canvas>
+  <div class="relative z-10 grid items-center gap-14 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:gap-10">
     <div>
       <p class="section-label animate-in animate-in--1">
         <span class="inline-block h-2 w-2 rounded-full bg-[var(--color-accent)]"></span>
@@ -123,7 +124,162 @@ I'm currently seeking an IT internship/OJT opportunity to contribute my developm
   </div>
 </section>
 
+<script>
+  (() => {
+    const section = document.getElementById('home');
+    const canvas = section?.querySelector<HTMLCanvasElement>('.hero-cursor-trail');
+    if (!section || !canvas) return;
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const finePointer = window.matchMedia('(pointer: fine)');
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    type Pixel = { gx: number; gy: number; life: number; decay: number };
+
+    const CELL = 8;
+    const SIZE = 6;
+    const INSET = (CELL - SIZE) / 2;
+    const MAX_PIXELS = 900;
+    // Stepped opacity levels for a crisp, pixel-art fade
+    const LEVEL_ALPHA = [0.12, 0.24, 0.4, 0.6];
+
+    const pixels = new Map<string, Pixel>();
+    let lastPos: { x: number; y: number } | null = null;
+    let rafId = 0;
+    let running = false;
+    let width = 0;
+    let height = 0;
+
+    const resize = () => {
+      const rect = section.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = rect.width;
+      height = rect.height;
+      canvas.width = Math.max(1, Math.round(width * dpr));
+      canvas.height = Math.max(1, Math.round(height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.imageSmoothingEnabled = false;
+    };
+
+    const cellHash = (gx: number, gy: number) => {
+      const n = Math.sin(gx * 12.9898 + gy * 78.233) * 43758.5453;
+      return n - Math.floor(n);
+    };
+
+    const addPixel = (gx: number, gy: number) => {
+      const key = `${gx},${gy}`;
+      pixels.delete(key);
+      pixels.set(key, {
+        gx,
+        gy,
+        life: 1,
+        decay: 0.016 + cellHash(gx, gy) * 0.012,
+      });
+      if (pixels.size > MAX_PIXELS) {
+        const oldest = pixels.keys().next().value;
+        if (oldest !== undefined) pixels.delete(oldest);
+      }
+    };
+
+    const themeColor = () =>
+      document.documentElement.dataset.theme === 'light'
+        ? '17, 17, 20'
+        : '240, 242, 245';
+
+    const render = () => {
+      ctx.clearRect(0, 0, width, height);
+
+      const rgb = themeColor();
+
+      for (const [key, p] of pixels) {
+        p.life -= p.decay;
+        if (p.life <= 0) {
+          pixels.delete(key);
+          continue;
+        }
+
+        const level = Math.min(3, Math.floor(p.life * 4));
+        ctx.fillStyle = `rgba(${rgb}, ${LEVEL_ALPHA[level]})`;
+        ctx.fillRect(p.gx * CELL + INSET, p.gy * CELL + INSET, SIZE, SIZE);
+      }
+
+      if (pixels.size === 0) {
+        running = false;
+        return;
+      }
+
+      rafId = window.requestAnimationFrame(render);
+    };
+
+    const startLoop = () => {
+      if (running) return;
+      running = true;
+      rafId = window.requestAnimationFrame(render);
+    };
+
+    const stopTrail = () => {
+      window.cancelAnimationFrame(rafId);
+      running = false;
+      pixels.clear();
+      lastPos = null;
+      ctx.clearRect(0, 0, width, height);
+    };
+
+    const onMove = (event: PointerEvent) => {
+      if (event.pointerType === 'touch') return;
+      if (prefersReducedMotion.matches || !finePointer.matches) return;
+
+      const rect = section.getBoundingClientRect();
+      const x = event.clientX - rect.left;
+      const y = event.clientY - rect.top;
+
+      if (!lastPos) {
+        lastPos = { x, y };
+      }
+
+      const dx = x - lastPos.x;
+      const dy = y - lastPos.y;
+      const dist = Math.hypot(dx, dy);
+      const steps = Math.max(1, Math.ceil(dist / (CELL / 2)));
+
+      for (let i = 1; i <= steps; i++) {
+        const sx = lastPos.x + (dx * i) / steps;
+        const sy = lastPos.y + (dy * i) / steps;
+        addPixel(Math.floor(sx / CELL), Math.floor(sy / CELL));
+      }
+
+      lastPos = { x, y };
+      startLoop();
+    };
+
+    const onLeave = () => {
+      lastPos = null;
+    };
+
+    section.addEventListener('pointermove', onMove, { passive: true });
+    section.addEventListener('pointerleave', onLeave, { passive: true });
+
+    const observer = new ResizeObserver(resize);
+    observer.observe(section);
+    resize();
+
+    prefersReducedMotion.addEventListener('change', (event) => {
+      if (event.matches) stopTrail();
+    });
+  })();
+</script>
+
 <style>
+  .hero-cursor-trail {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
   .portrait-stack {
     position: relative;
     aspect-ratio: 836 / 941;
