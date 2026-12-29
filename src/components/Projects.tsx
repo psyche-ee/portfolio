@@ -8,16 +8,23 @@ type ProjectLink = {
   value: string;
 };
 
+type ProjectImage = {
+  src: string;
+  label: string;
+};
+
 type Project = {
   name: string;
   category: ProjectCategory;
   label: string;
   type: string;
+  status: string;
+  date: string;
   description: string;
   features: string[];
   stack: string[];
   focus: string[];
-  images: string[];
+  images: ProjectImage[];
   links?: ProjectLink[];
   note?: string;
 };
@@ -27,18 +34,14 @@ const DEFAULT_LINKS: ProjectLink[] = [
   { label: 'Live demo', value: '[URL unavailable]' },
 ];
 
-const PLACEHOLDER_IMAGES = [
-  '/images/projects/placeholder-1.svg',
-  '/images/projects/placeholder-2.svg',
-  '/images/projects/placeholder-3.svg',
-];
-
 const projects: Project[] = [
   {
     name: 'RestEase',
     category: 'web',
     label: 'Capstone Project / ERP',
     type: 'Collaborative academic capstone project',
+    status: 'Completed',
+    date: '2024 - 2025',
     description:
       'RestEase is an Enterprise Resource Planning (ERP) system designed to streamline and manage the business operations of St. William Funeral Home. The system centralizes business processes, improves operational efficiency, and reduces manual administrative work through an integrated management platform.',
     features: [
@@ -60,18 +63,24 @@ const projects: Project[] = [
       'Financial and operational workflows',
     ],
     images: [
-      '/images/projects/restease/restease1.png',
-      '/images/projects/restease/restease2.png',
-      '/images/projects/restease/restease3.png',
-      '/images/projects/restease/restease4.png',
-      '/images/projects/restease/restease5.png',
+      { src: '/images/projects/restease/restease1.png', label: 'Dashboard' },
+      { src: '/images/projects/restease/restease2.png', label: 'HRIS Module' },
+      { src: '/images/projects/restease/restease3.png', label: 'Inventory & Purchasing' },
+      { src: '/images/projects/restease/restease4.png', label: 'Funeral Case Management' },
+      { src: '/images/projects/restease/restease5.png', label: 'Scheduling & Transport' },
+    ],
+    links: [
+      { label: 'Backend repository', value: 'https://github.com/bunokent/restease-backend' },
+      { label: 'Frontend repository', value: 'https://github.com/bunokent/restease-frontend' },
     ],
   },
   {
     name: 'TimeBud',
     category: 'mobile',
-    label: 'Progressive Web Application / Productivity',
-    type: 'Development project',
+    label: 'Progressive Web App / Productivity',
+    type: 'Personal development project',
+    status: 'Live',
+    date: '2025',
     description:
       'TimeBud is a time tracking and attendance management application designed to help users monitor working hours, breaks, and productivity. The project focuses on simplifying time tracking while providing useful information about work duration, attendance, and earnings.',
     features: [
@@ -90,9 +99,9 @@ const projects: Project[] = [
       'Time tracking logic',
     ],
     images: [
-      '/images/projects/timebud/timebud1.jpg',
-      '/images/projects/timebud/timebud2.jpg',
-      '/images/projects/timebud/timebud3.jpg',
+      { src: '/images/projects/timebud/timebud1.jpg', label: 'Time Tracking' },
+      { src: '/images/projects/timebud/timebud2.jpg', label: 'Attendance Log' },
+      { src: '/images/projects/timebud/timebud3.jpg', label: 'Earnings Summary' },
     ],
     links: [
       { label: 'Backend repository', value: 'https://github.com/psyche-ee/timebud-backend' },
@@ -105,6 +114,8 @@ const projects: Project[] = [
     category: 'web',
     label: 'Web Application / Project Management',
     type: 'Personal development project',
+    status: 'Live',
+    date: '2025',
     description:
       'ManNa is a project and task management application designed to help teams organize projects, manage tasks, and monitor progress through a centralized workspace. It follows a project-based access control approach where users can create projects, invite collaborators, and assign appropriate roles.',
     features: [
@@ -133,10 +144,10 @@ const projects: Project[] = [
       'Frontend and backend integration',
     ],
     images: [
-      '/images/projects/manna/manna1.png',
-      '/images/projects/manna/manna2.png',
-      '/images/projects/manna/manna3.png',
-      '/images/projects/manna/manna4.png',
+      { src: '/images/projects/manna/manna1.png', label: 'Project Board' },
+      { src: '/images/projects/manna/manna2.png', label: 'Task Management' },
+      { src: '/images/projects/manna/manna3.png', label: 'Team Workspace' },
+      { src: '/images/projects/manna/manna4.png', label: 'Project Details' },
     ],
     links: [
       { label: 'Backend repository', value: 'https://github.com/psyche-ee/manna-backend' },
@@ -149,6 +160,8 @@ const projects: Project[] = [
     category: 'mobile',
     label: 'Client Project / Educational Web Game',
     type: 'Client-based project',
+    status: 'Live',
+    date: '2025',
     description:
       'EcoQuest is an educational, nature-themed web game that teaches environmental conservation through interactive quizzes, mini-games, animal characters, and themed zones.',
     features: [
@@ -166,9 +179,9 @@ const projects: Project[] = [
       'Component-based frontend architecture',
     ],
     images: [
-      '/images/projects/ecoquest/ecoquest1.jpg',
-      '/images/projects/ecoquest/ecoquest2.jpg',
-      '/images/projects/ecoquest/ecoquest3.jpg',
+      { src: '/images/projects/ecoquest/ecoquest1.jpg', label: 'Home Screen' },
+      { src: '/images/projects/ecoquest/ecoquest2.jpg', label: 'Quiz Gameplay' },
+      { src: '/images/projects/ecoquest/ecoquest3.jpg', label: 'Mini Game' },
     ],
     links: [
       { label: 'Repository', value: 'https://github.com/psyche-ee/ecoquest' },
@@ -180,6 +193,8 @@ const projects: Project[] = [
     category: 'web',
     label: 'Academic Project / Pet Web Application',
     type: 'Collaborative academic project (co-created)',
+    status: 'Completed',
+    date: '2024',
     description:
       'PawPrint is a pet-focused web application designed to help users report lost and found pets and discover pets available for adoption. It features location-based listings, an interactive public map, secure photo storage, and automated image and flyer processing.',
     features: [
@@ -222,10 +237,10 @@ const projects: Project[] = [
       'Map-based location features',
     ],
     images: [
-      '/images/projects/pawprint/pawprint1.jpg',
-      '/images/projects/pawprint/pawprint2.jpg',
-      '/images/projects/pawprint/pawprint3.jpg',
-      '/images/projects/pawprint/pawprint4.jpg',
+      { src: '/images/projects/pawprint/pawprint1.jpg', label: 'Pet Listings' },
+      { src: '/images/projects/pawprint/pawprint2.jpg', label: 'Map View' },
+      { src: '/images/projects/pawprint/pawprint3.jpg', label: 'Pet Details' },
+      { src: '/images/projects/pawprint/pawprint4.jpg', label: 'Report Form' },
     ],
     links: [
       { label: 'Repository', value: 'https://github.com/bunokent/pawprint' },
@@ -236,6 +251,8 @@ const projects: Project[] = [
     category: 'mobile',
     label: 'Mobile Application',
     type: 'Mobile application project',
+    status: 'Completed',
+    date: '2025',
     description:
       'WedSnap is a mobile application designed to centralize wedding photo uploads, allowing guests to contribute and share event photos in one place. It uses invite-code-based guest onboarding and cloud services for convenient photo storage and management.',
     features: [
@@ -253,11 +270,11 @@ const projects: Project[] = [
       'Mobile UI development',
     ],
     images: [
-      '/images/projects/wedsnap/wedsnap1.jpg',
-      '/images/projects/wedsnap/wedsnap2.jpg',
-      '/images/projects/wedsnap/wedsnap3.jpg',
-      '/images/projects/wedsnap/wedsnap4.jpg',
-      '/images/projects/wedsnap/wedsnap5.jpg',
+      { src: '/images/projects/wedsnap/wedsnap1.jpg', label: 'Event Home' },
+      { src: '/images/projects/wedsnap/wedsnap2.jpg', label: 'Photo Gallery' },
+      { src: '/images/projects/wedsnap/wedsnap3.jpg', label: 'Upload Screen' },
+      { src: '/images/projects/wedsnap/wedsnap4.jpg', label: 'Event Details' },
+      { src: '/images/projects/wedsnap/wedsnap5.jpg', label: 'Guest View' },
     ],
     links: [
       { label: 'Repository', value: 'https://github.com/psyche-ee/WedSnap' },
@@ -274,8 +291,8 @@ const filters = [
 type FilterId = (typeof filters)[number]['id'];
 
 function ProjectIcon({ category }: { category: ProjectCategory }) {
-  if (category === 'mobile') return <Smartphone size={18} className="text-[var(--color-accent)]" />;
-  return <Layers size={18} className="text-[var(--color-accent)]" />;
+  if (category === 'mobile') return <Smartphone size={18} className="text-[var(--color-text)]" />;
+  return <Layers size={18} className="text-[var(--color-text)]" />;
 }
 
 function KeyFeatures({ id, items }: { id: string; items: string[] }) {
@@ -307,7 +324,7 @@ function KeyFeatures({ id, items }: { id: string; items: string[] }) {
         <ul id={id} className="mt-4 space-y-3">
           {items.map((item) => (
             <li key={item} className="flex items-start gap-3 text-sm leading-7 text-[var(--color-muted)]">
-              <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--color-accent)]"></span>
+              <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--color-muted)]"></span>
               <span>{item}</span>
             </li>
           ))}
@@ -322,7 +339,7 @@ function ProjectPreview({
   category,
   name,
 }: {
-  images: string[];
+  images: ProjectImage[];
   category: ProjectCategory;
   name: string;
 }) {
@@ -366,6 +383,7 @@ function ProjectPreview({
   };
 
   const isMobile = category === 'mobile';
+  const activeImage = images[activeIndex];
 
   return (
     <div className="mb-8">
@@ -390,11 +408,11 @@ function ProjectPreview({
                 className="pointer-events-none absolute left-1/2 top-2 z-10 h-1.5 w-14 -translate-x-1/2 rounded-full bg-[var(--color-line-strong)]/45"
                 aria-hidden="true"
               />
-              {images.map((src, i) => (
+              {images.map((image, i) => (
                 <img
-                  key={src}
-                  src={src}
-                  alt={`${name} screen ${i + 1} of ${images.length}`}
+                  key={image.src}
+                  src={image.src}
+                  alt={`${name} - ${image.label} (${i + 1} of ${images.length})`}
                   loading="lazy"
                   draggable={false}
                   className={`absolute inset-0 h-full w-full object-cover transition-all duration-500 ease-out motion-reduce:transition-none ${
@@ -413,11 +431,11 @@ function ProjectPreview({
                 <span className="h-2 w-2 rounded-full bg-[var(--color-line-strong)]/40" />
               </div>
               <div className="relative aspect-[16/10] overflow-hidden rounded-md border border-[var(--color-line)]/80 bg-[var(--color-bg-2)]">
-                {images.map((src, i) => (
+                {images.map((image, i) => (
                   <img
-                    key={src}
-                    src={src}
-                    alt={`${name} screen ${i + 1} of ${images.length}`}
+                    key={image.src}
+                    src={image.src}
+                    alt={`${name} - ${image.label} (${i + 1} of ${images.length})`}
                     loading="lazy"
                     draggable={false}
                     className={`absolute inset-0 h-full w-full object-cover transition-all duration-500 ease-out motion-reduce:transition-none ${
@@ -447,13 +465,20 @@ function ProjectPreview({
               }}
               className={`h-2.5 rounded-full transition-all duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)] motion-reduce:transition-none ${
                 i === activeIndex
-                  ? 'w-6 bg-[var(--color-accent)]'
+                  ? 'w-6 bg-[var(--color-text)]'
                   : 'w-2.5 bg-[var(--color-line-strong)]/60 hover:bg-[var(--color-line-strong)]'
               }`}
             />
           ))}
         </div>
         <p className="mt-2 text-center text-[11px] tracking-wide text-[var(--color-faint)]">
+          <span className="font-medium text-[var(--color-muted)]">{activeImage.label}</span>
+          <span className="mx-1.5 text-[var(--color-line-strong)]">/</span>
+          <span>
+            {activeIndex + 1} of {images.length}
+          </span>
+        </p>
+        <p className="mt-1 text-center text-[11px] tracking-wide text-[var(--color-faint)]">
           <span className="hidden sm:inline">{isHovering ? 'Sliding through previews' : 'Hover to slide previews'}</span>
           <span className="sm:hidden">{isHovering ? 'Sliding through previews' : 'Tap dots to preview'}</span>
         </p>
@@ -506,30 +531,35 @@ export default function Projects() {
                     <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--color-line)] bg-[var(--color-surface-2)]" aria-hidden="true">
                       <ProjectIcon category={project.category} />
                     </span>
-                    <p className="text-xs font-semibold tracking-[0.16em] uppercase text-[var(--color-accent)]">
+                    <p className="text-xs font-semibold tracking-[0.16em] uppercase text-[var(--color-muted)]">
                       {project.label}
                     </p>
                   </div>
-                  <h3 className="font-display text-2xl font-bold tracking-tight text-[var(--color-text)]">
-                    {project.name}
-                  </h3>
-                  <div className="mt-3 flex flex-wrap gap-2">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                    <h3 className="font-display text-2xl font-bold tracking-tight text-[var(--color-text)]">
+                      {project.name}
+                    </h3>
+                    <span className="inline-flex items-center rounded-full border border-[var(--color-line-strong)] bg-[var(--color-surface-2)] px-2.5 py-1 text-[11px] font-semibold tracking-wide uppercase text-[var(--color-subtext)]">
+                      {project.status}
+                    </span>
+                  </div>
+                  <p className="mt-2 text-xs font-medium tracking-wide text-[var(--color-subtle)]">
+                    {project.type} <span className="mx-1.5 text-[var(--color-line-strong)]">/</span> {project.date}
+                  </p>
+                  <div className="mt-4 flex flex-wrap gap-2">
                     {project.stack.map((item) => (
                       <span
                         key={item}
-                        className="rounded-full border border-[var(--color-line-strong)] bg-[var(--color-surface-2)] px-3 py-1.5 text-xs font-medium text-[var(--color-subtext)]"
+                        className="rounded-full border border-[var(--color-line)] bg-[var(--color-surface-2)] px-3 py-1.5 text-xs font-medium text-[var(--color-subtext)]"
                       >
                         {item}
                       </span>
                     ))}
                   </div>
-                  <p className="mt-4 max-w-3xl text-justify text-sm leading-7 text-[var(--color-muted)] sm:text-base">
+                  <p className="mt-4 max-w-3xl text-sm leading-7 text-[var(--color-muted)] sm:text-base">
                     {project.description}
                   </p>
                   <KeyFeatures id={`project-${project.name}-features`} items={project.features} />
-                  <p className="mt-4 text-xs font-medium tracking-wide text-[var(--color-subtle)]">
-                    {project.type}
-                  </p>
                 </div>
               </div>
 
