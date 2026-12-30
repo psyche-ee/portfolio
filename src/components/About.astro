@@ -1,4 +1,9 @@
 ---
+import { ChevronDown } from 'lucide-react';
+
+const aboutIntro =
+  "I've developed my skills through academic, personal, and freelance projects, gaining practical experience in building web applications using various technologies. Along the way, I've worked with frontend interfaces, backend development, APIs, databases, and system integration. I enjoy solving development challenges and transforming ideas and requirements into working applications.";
+
 const focusAreas = [
   'Full-Stack Web Development',
   'React & Frontend Development',
@@ -20,23 +25,80 @@ const strengths = [
 ---
 
 <section id="about" class="section-wrap py-20 sm:py-24">
-  <div class="grid gap-12 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-16">
+  <div class="about-grid grid gap-12 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-16">
     <div class="reveal">
       <p class="section-label">About</p>
       <h2 class="section-title">I enjoy building systems that solve actual problems.</h2>
-      <p class="mt-5 text-base leading-8 text-[var(--color-muted)]">
-        I've developed my skills through academic, personal, and freelance projects, gaining practical experience in building web applications using various technologies. Along the way, I've worked with frontend interfaces, backend development, APIs, databases, and system integration. I enjoy solving development challenges and transforming ideas and requirements into working applications.
+      <p class="about-intro mt-5 text-base leading-8 text-[var(--color-muted)]">
+        I build web applications that connect clean interfaces with reliable backend services and databases, shaped by hands-on freelance, academic, and personal projects.
       </p>
-      <div class="card mt-2 p-5 sm:p-6">
-      <p class="text-sm leading-7 text-[var(--color-subtext)]">
+      <p class="m-hide mt-4 text-base leading-8 text-[var(--color-muted)]">
+        {aboutIntro}
+      </p>
+
+      <dl class="m-only-grid about-facts">
+        <div class="about-fact">
+          <dt>Degree</dt>
+          <dd>BSIT · Fourth Year</dd>
+        </div>
+        <div class="about-fact">
+          <dt>School</dt>
+          <dd>CTU Main · Cebu</dd>
+        </div>
+      </dl>
+
+      <div class="card about-goal mt-2 p-5 sm:p-6">
+      <p class="about-goal-text text-sm leading-7 text-[var(--color-subtext)]">
         <span class="font-semibold text-[var(--color-accent)]">Career goal. </span>
         To secure an IT internship/OJT role where I can apply my skills, support the team, gain
         professional experience, and grow into a capable full-stack developer.
       </p>
       </div>
+
+      <div class="m-only about-details">
+        <details class="m-details">
+          <summary>
+            <span>Background details</span>
+            <ChevronDown size={16} className="m-chevron" aria-hidden="true" />
+          </summary>
+          <div class="m-details-body">
+            <p>{aboutIntro}</p>
+          </div>
+        </details>
+
+        <details class="m-details">
+          <summary>
+            <span>Areas of focus</span>
+            <span class="m-summary-meta">
+              <span class="m-count">{focusAreas.length}</span>
+              <ChevronDown size={16} className="m-chevron" aria-hidden="true" />
+            </span>
+          </summary>
+          <div class="m-details-body">
+            <ul class="m-chip-list">
+              {focusAreas.map((area) => <li class="m-chip">{area}</li>)}
+            </ul>
+          </div>
+        </details>
+
+        <details class="m-details">
+          <summary>
+            <span>Strengths</span>
+            <span class="m-summary-meta">
+              <span class="m-count">{strengths.length}</span>
+              <ChevronDown size={16} className="m-chevron" aria-hidden="true" />
+            </span>
+          </summary>
+          <div class="m-details-body">
+            <ul class="m-chip-list">
+              {strengths.map((item) => <li class="m-chip">{item}</li>)}
+            </ul>
+          </div>
+        </details>
+      </div>
     </div>
 
-    <div class="reveal reveal--1 space-y-5 text-base leading-8 text-[var(--color-muted)] lg:text-[17px]">
+    <div class="m-hide reveal reveal--1 space-y-5 text-base leading-8 text-[var(--color-muted)] lg:text-[17px]">
         <div class="mt-8">
           <p class="text-sm font-semibold tracking-[0.14em] uppercase text-[var(--color-subtext)]">
             Areas of focus
@@ -68,3 +130,59 @@ const strengths = [
     </div>
   </div>
 </section>
+
+<style>
+  @media (max-width: 767px) {
+    .about-intro {
+      margin-top: 10px;
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: var(--color-muted);
+    }
+
+    .about-facts {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+      margin-bottom: 0;
+      padding: 10px 0;
+      border-top: 1px solid var(--color-line);
+      border-bottom: 1px solid var(--color-line);
+    }
+
+    .about-fact + .about-fact {
+      border-left: 1px solid var(--color-line);
+      padding-left: 12px;
+    }
+
+    .about-fact dt {
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+    }
+
+    .about-fact dd {
+      margin: 3px 0 0;
+      font-size: 12.5px;
+      font-weight: 600;
+      line-height: 1.35;
+      color: var(--color-text);
+    }
+
+    .about-goal {
+      margin-top: 12px;
+      padding: 12px 14px;
+    }
+
+    .about-goal-text {
+      font-size: 12.5px;
+      line-height: 1.55;
+    }
+
+    .about-details {
+      margin-top: 12px;
+    }
+  }
+</style>

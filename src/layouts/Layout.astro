@@ -52,7 +52,6 @@ const {
     <div class="page-bg" aria-hidden="true">
       <span class="glow glow-a"></span>
       <span class="glow glow-b"></span>
-      <span class="grid-overlay"></span>
     </div>
     <slot />
 
@@ -134,13 +133,23 @@ const {
     left: -100px;
   }
 
-  .grid-overlay {
-    position: absolute;
-    inset: 0;
-    background-image:
-      linear-gradient(var(--color-grid-line) 1px, transparent 1px),
-      linear-gradient(90deg, var(--color-grid-line) 1px, transparent 1px);
-    background-size: 72px 72px;
-    mask-image: radial-gradient(ellipse 70% 60% at 50% 20%, black 30%, transparent 100%);
+  @media (max-width: 767px) {
+    .page-bg {
+      overflow: hidden;
+    }
+
+    .glow-a,
+    .glow-b {
+      width: 320px;
+      height: 320px;
+      right: -120px;
+      left: auto;
+    }
+
+    .glow-b {
+      top: 1200px;
+      right: auto;
+      left: -140px;
+    }
   }
 </style>

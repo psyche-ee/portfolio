@@ -1,5 +1,5 @@
 ﻿import { useEffect, useRef, useState } from 'react';
-import { Menu, Moon, Sun, X } from 'lucide-react';
+import { Briefcase, Code2, FolderKanban, House, Mail, Menu, Moon, Sun, X } from 'lucide-react';
 
 type Section = {
   id: string;
@@ -24,6 +24,19 @@ const NAV_SECTIONS = SECTIONS.filter((section) => section.showInNav);
 const HOME_SECTION = SECTIONS.find((section) => section.id === 'home')!;
 const CONTACT_SECTION = SECTIONS.find((section) => section.id === 'contact')!;
 
+const MENU_SECTIONS = [HOME_SECTION, ...NAV_SECTIONS];
+
+// Ordered top-to-bottom to match page flow so spatial position stays predictable.
+const DOCK_ITEMS: Array<{ section: Section; Icon: typeof House }> = [
+  { section: HOME_SECTION, Icon: House },
+  { section: SECTIONS.find((s) => s.id === 'skills')!, Icon: Code2 },
+  { section: SECTIONS.find((s) => s.id === 'experience')!, Icon: Briefcase },
+  { section: SECTIONS.find((s) => s.id === 'projects')!, Icon: FolderKanban },
+  { section: CONTACT_SECTION, Icon: Mail },
+];
+
+const DOCK_IDS = new Set(DOCK_ITEMS.map(({ section }) => section.id));
+
 const isHomePath = () =>
   typeof window !== 'undefined' &&
   (window.location.pathname === '/' || window.location.pathname === '/index.html');
@@ -47,6 +60,7 @@ export default function Navbar() {
   const menuRef = useRef<HTMLDivElement | null>(null);
   const menuToggleRef = useRef<HTMLButtonElement | null>(null);
   const restoreFocusRef = useRef(false);
+  const settleCleanupRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     if (!isHomePath()) {
@@ -72,10 +86,12 @@ export default function Navbar() {
     const syncToCurrentSection = () => {
       let current = HOME_SECTION.id;
 
+      const threshold = window.innerWidth < 768 ? 88 : 120;
+
       for (const section of SECTIONS) {
         if (section.id === 'home') continue;
         const element = document.getElementById(section.id);
-        if (element && element.getBoundingClientRect().top <= 120) {
+        if (element && element.getBoundingClientRect().top <= threshold) {
           current = section.id;
         }
       }
@@ -127,6 +143,8 @@ export default function Navbar() {
       window.removeEventListener('wheel', unlockOnUserInput);
       window.removeEventListener('touchstart', unlockOnUserInput);
       window.removeEventListener('keydown', unlockOnUserInput);
+      settleCleanupRef.current?.();
+      settleCleanupRef.current = null;
     };
   }, []);
 
@@ -205,7 +223,7 @@ export default function Navbar() {
   };
 
   const handleNav = (section: Section) => {
-    restoreFocusRef.current = true;
+    restoreFocusRef.current = open;
     setOpen(false);
 
     if (section.kind === 'page') {
@@ -234,7 +252,76 @@ export default function Navbar() {
 
     const el = document.querySelector(section.href);
     if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      settleCleanupRef.current?.();
+
+      // Prevent sticky/above-the-fold focus changes from hijacking the anchor position.
+      el.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' });
+
+      // Lazy islands above the target (e.g. GitHubActivity via client:visible) can change
+      // height after hydration/fetch and push the target under the fixed header. Keep the
+      // target pinned to its scroll-margin-top until layout settles or the user acts.
+      const mt = parseFloat(window.getComputedStyle(el).scrollMarginTop) || 0;
+      let active = true;
+      let rafId = 0;
+      let lastY = window.scrollY;
+      const start = window.performance.now();
+
+      const correct = () => {
+        if (!active) return;
+        const top = el.getBoundingClientRect().top;
+        if (Math.abs(top - mt) > 1.5) {
+          const nextY = Math.max(0, Math.round(window.scrollY + top - mt));
+          window.scrollTo({ top: nextY, behavior: 'auto' });
+          lastY = window.scrollY;
+        }
+      };
+
+      const tick = () => {
+        if (!active) return;
+        const y = window.scrollY;
+        const pageMoving = Math.abs(y - lastY) > 0.5;
+        lastY = y;
+        // Let native smooth scroll finish uninterrupted; immediately correct instant jumps.
+        if (reduceMotion || !pageMoving) correct();
+        rafId = window.requestAnimationFrame(tick);
+      };
+
+      rafId = window.requestAnimationFrame(tick);
+
+      const onResize = () => {
+        if (!active) return;
+        if (reduceMotion || Math.abs(window.scrollY - lastY) < 0.5) correct();
+      };
+
+      const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(onResize) : null;
+      if (observer) {
+        observer.observe(document.body);
+        observer.observe(el);
+      }
+
+      const stopTimer = window.setTimeout(() => cancel(), 8000);
+
+      function cancel() {
+        if (!active) return;
+        active = false;
+        window.cancelAnimationFrame(rafId);
+        window.clearTimeout(stopTimer);
+        observer?.disconnect();
+        window.removeEventListener('wheel', cancel);
+        window.removeEventListener('touchstart', cancel);
+        window.removeEventListener('pointerdown', cancel);
+        window.removeEventListener('keydown', cancel);
+        window.removeEventListener('resize', cancel);
+        if (settleCleanupRef.current === cancel) settleCleanupRef.current = null;
+      }
+
+      window.addEventListener('wheel', cancel, { passive: true });
+      window.addEventListener('touchstart', cancel, { passive: true });
+      window.addEventListener('pointerdown', cancel, { passive: true });
+      window.addEventListener('keydown', cancel);
+      window.addEventListener('resize', cancel);
+      settleCleanupRef.current = cancel;
     }
   };
 
@@ -256,6 +343,7 @@ export default function Navbar() {
   );
 
   return (
+    <>
     <header
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
         scrolled
@@ -263,10 +351,10 @@ export default function Navbar() {
           : 'bg-transparent'
       }`}
     >
-      <nav aria-label="Primary" className="mx-auto flex h-[72px] max-w-6xl items-center justify-between px-5 sm:px-8 lg:px-10 xl:max-w-7xl 2xl:max-w-[90rem]">
+      <nav aria-label="Primary" className="primary-nav mx-auto flex h-[72px] max-w-6xl items-center justify-between px-5 sm:px-8 lg:px-10 xl:max-w-7xl 2xl:max-w-[90rem]">
         <a
           href="/"
-          className="font-display text-lg font-bold tracking-tight text-[var(--color-text)]"
+          className="primary-logo font-display text-lg font-bold tracking-tight text-[var(--color-text)]"
           onClick={(e) => {
             if (!isHomePath()) return;
             e.preventDefault();
@@ -325,13 +413,16 @@ export default function Navbar() {
           <button
             ref={menuToggleRef}
             type="button"
-            className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-[var(--color-line)] text-[var(--color-text)]"
+            className="menu-toggle inline-flex h-11 w-11 items-center justify-center rounded-lg border border-[var(--color-line)] text-[var(--color-text)]"
             aria-label={open ? 'Close menu' : 'Open menu'}
             aria-expanded={open}
             aria-controls="mobile-nav"
             onClick={() => setOpen((v) => !v)}
           >
             {open ? <X size={20} /> : <Menu size={20} />}
+            {!open && active !== HOME_SECTION.id && !DOCK_IDS.has(active) && (
+              <span className="menu-active-dot" aria-hidden="true" />
+            )}
           </button>
         </div>
       </nav>
@@ -343,10 +434,10 @@ export default function Navbar() {
           role="dialog"
           aria-modal="true"
           aria-label="Mobile navigation"
-          className="max-h-[calc(100dvh-72px)] overflow-y-auto overscroll-contain border-t border-[var(--color-line)]/80 bg-[var(--color-bg)]/96 px-5 py-4 pb-[calc(1rem+env(safe-area-inset-bottom))] backdrop-blur-xl md:hidden"
+          className="mobile-menu-panel max-h-[calc(100dvh-72px)] overflow-y-auto overscroll-contain border-t border-[var(--color-line)]/80 bg-[var(--color-bg)]/96 px-5 py-4 pb-[calc(1rem+env(safe-area-inset-bottom))] backdrop-blur-xl md:hidden"
         >
-          <div className="flex flex-col gap-1">
-            {NAV_SECTIONS.map((section) => {
+          <div className="grid grid-cols-2 gap-2">
+            {MENU_SECTIONS.map((section) => {
               const isActive = active === section.id;
               return (
                 <a
@@ -361,32 +452,56 @@ export default function Navbar() {
                     e.preventDefault();
                     handleNav(section);
                   }}
-                  className={`rounded-lg px-3 py-3 text-sm font-medium transition-colors ${
+                  className={`flex min-h-12 items-center justify-center rounded-lg border px-2 py-2.5 text-sm font-medium transition-colors ${
                     isActive
-                      ? 'bg-[var(--color-accent-soft)] text-[var(--color-accent)]'
-                      : 'text-[var(--color-subtext)] hover:bg-[var(--color-overlay-hover)] hover:text-[var(--color-text)]'
+                      ? 'border-[var(--color-accent-border)] bg-[var(--color-accent-soft)] text-[var(--color-accent)]'
+                      : 'border-[var(--color-line)] bg-[var(--color-surface)]/50 text-[var(--color-subtext)] hover:bg-[var(--color-overlay-hover)] hover:text-[var(--color-text)]'
                   }`}
                 >
                   {section.label}
                 </a>
               );
             })}
-            <a
-              href={hrefFor(CONTACT_SECTION)}
-              onClick={(e) => {
-                restoreFocusRef.current = true;
-                setOpen(false);
-                if (!isHomePath()) return;
-                e.preventDefault();
-                handleNav(CONTACT_SECTION);
-              }}
-              className="mt-2 inline-flex min-h-11 items-center justify-center rounded-full bg-[var(--color-accent)] px-4 py-2.5 text-sm font-semibold text-[var(--color-on-accent)]"
-            >
-              Contact me
-            </a>
           </div>
         </div>
       )}
     </header>
+
+    {open && (
+      <div
+        aria-hidden="true"
+        className="mobile-menu-scrim fixed inset-0 top-14 z-40 bg-black/50 md:hidden"
+        onClick={() => {
+          restoreFocusRef.current = true;
+          setOpen(false);
+        }}
+      />
+    )}
+
+    {!open && (
+      <nav aria-label="Quick sections" className="mobile-dock md:hidden">
+        {DOCK_ITEMS.map(({ section, Icon }) => {
+          const isActive = active === section.id;
+          return (
+            <a
+              key={section.id}
+              href={hrefFor(section)}
+              aria-current={isActive ? 'page' : undefined}
+              onClick={(e) => {
+                if (section.kind === 'page') return;
+                if (!isHomePath()) return;
+                e.preventDefault();
+                handleNav(section);
+              }}
+              className={`mobile-dock-item${isActive ? ' is-active' : ''}`}
+            >
+              <Icon size={18} aria-hidden="true" />
+              <span>{section.label}</span>
+            </a>
+          );
+        })}
+      </nav>
+    )}
+    </>
   );
 }

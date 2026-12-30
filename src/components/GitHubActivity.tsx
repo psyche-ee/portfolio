@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
-import { ArrowUpRight, BookMarked, Clock3, Code2, GitFork, Star } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowUpRight, BookMarked, ChevronDown, Clock3, Code2, GitFork, Star } from 'lucide-react';
 import { siteConfig } from '../config/site';
 
 type ContributionDay = {
@@ -132,6 +132,9 @@ export default function GitHubActivity() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [repoError, setRepoError] = useState('');
+  const [showAllRepos, setShowAllRepos] = useState(false);
+  const [showAllActivity, setShowAllActivity] = useState(false);
+  const chartScrollerRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -257,15 +260,23 @@ export default function GitHubActivity() {
 
   const chartUnavailable = !loading && (Boolean(error) || days.length === 0);
 
+  useEffect(() => {
+    const scroller = chartScrollerRef.current;
+    if (!scroller || loading || weeks.length === 0) return;
+    if (window.matchMedia('(max-width: 767px)').matches) {
+      scroller.scrollLeft = scroller.scrollWidth - scroller.clientWidth;
+    }
+  }, [loading, weeks.length]);
+
   return (
-    <div className="space-y-6">
-      <div className="card p-6 sm:p-7">
-        <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
+    <div className="gh-root space-y-6">
+      <div className="gh-card card p-6 sm:p-7">
+        <div className="gh-profile-head flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <p className="text-sm font-semibold tracking-[0.12em] uppercase text-[var(--color-heading)]">
               GitHub profile
             </p>
-            <p className="mt-2 max-w-2xl text-sm leading-7 text-[var(--color-muted)]">
+            <p className="gh-card-sub mt-2 max-w-2xl text-sm leading-7 text-[var(--color-muted)]">
               Public work, repositories, and recent development activity.
             </p>
           </div>
@@ -273,7 +284,7 @@ export default function GitHubActivity() {
             href={siteConfig.githubProfileUrl}
             target="_blank"
             rel="noreferrer noopener"
-            className="inline-flex min-h-11 items-center gap-2 self-start rounded-full border border-[var(--color-line)] bg-[var(--color-surface)]/60 px-5 py-2.5 text-sm font-medium text-[var(--color-text)] transition-all hover:-translate-y-0.5 hover:border-[var(--color-line-strong)] hover:bg-[var(--color-overlay-hover)]"
+            className="gh-profile-link inline-flex min-h-11 items-center gap-2 self-start rounded-full border border-[var(--color-line)] bg-[var(--color-surface)]/60 px-5 py-2.5 text-sm font-medium text-[var(--color-text)] transition-all hover:-translate-y-0.5 hover:border-[var(--color-line-strong)] hover:bg-[var(--color-overlay-hover)]"
           >
             <Code2 size={16} />
             github.com/{siteConfig.githubUsername}
@@ -281,32 +292,35 @@ export default function GitHubActivity() {
           </a>
         </div>
 
-        <div className="mt-6 grid gap-4 border-t border-[var(--color-line)] pt-6 sm:grid-cols-3">
+        <div className="gh-metrics mt-6 grid gap-4 border-t border-[var(--color-line)] pt-6 sm:grid-cols-3">
           <div>
-            <p className="text-xs font-semibold tracking-[0.12em] uppercase text-[var(--color-muted)]">Contributions</p>
-            <p className="mt-2 font-display text-2xl font-bold tabular-nums text-[var(--color-text)]">
+            <p className="gh-metric-label text-xs font-semibold tracking-[0.12em] uppercase text-[var(--color-muted)]">Contributions</p>
+            <p className="gh-metric-value mt-2 font-display text-2xl font-bold tabular-nums text-[var(--color-text)]">
               {loading ? '—' : totalContributions?.toLocaleString('en-US') ?? '—'}
             </p>
-            <p className="mt-1 text-sm text-[var(--color-muted)]">in the past year</p>
+            <p className="gh-metric-sub mt-1 text-sm text-[var(--color-muted)]">in the past year</p>
           </div>
           <div>
-            <p className="text-xs font-semibold tracking-[0.12em] uppercase text-[var(--color-muted)]">Public repositories</p>
-            <p className="mt-2 font-display text-2xl font-bold tabular-nums text-[var(--color-text)]">
+            <p className="gh-metric-label text-xs font-semibold tracking-[0.12em] uppercase text-[var(--color-muted)]">
+              <span className="m-hide">Public repositories</span>
+              <span className="m-only-inline">Public repos</span>
+            </p>
+            <p className="gh-metric-value mt-2 font-display text-2xl font-bold tabular-nums text-[var(--color-text)]">
               {loading ? '—' : repos.length || '—'}
             </p>
-            <p className="mt-1 text-sm text-[var(--color-muted)]">on GitHub</p>
+            <p className="gh-metric-sub mt-1 text-sm text-[var(--color-muted)]">on GitHub</p>
           </div>
           <div>
-            <p className="text-xs font-semibold tracking-[0.12em] uppercase text-[var(--color-muted)]">Featured here</p>
-            <p className="mt-2 font-display text-2xl font-bold tabular-nums text-[var(--color-text)]">
+            <p className="gh-metric-label text-xs font-semibold tracking-[0.12em] uppercase text-[var(--color-muted)]">Featured here</p>
+            <p className="gh-metric-value mt-2 font-display text-2xl font-bold tabular-nums text-[var(--color-text)]">
               {loading ? '—' : featuredRepos.length || '—'}
             </p>
-            <p className="mt-1 text-sm text-[var(--color-muted)]">selected repositories</p>
+            <p className="gh-metric-sub mt-1 text-sm text-[var(--color-muted)]">selected repositories</p>
           </div>
         </div>
 
-        <div className="mt-6 border-t border-[var(--color-line)] pt-6">
-          <div className="flex items-center justify-between gap-4">
+        <div className="gh-graph-section mt-6 border-t border-[var(--color-line)] pt-6">
+          <div className="gh-graph-head flex items-center justify-between gap-4">
             <p className="text-sm font-semibold tracking-[0.12em] uppercase text-[var(--color-heading)]">
               Contribution graph
             </p>
@@ -314,7 +328,8 @@ export default function GitHubActivity() {
           </div>
 
           <div
-            className="mt-4 overflow-x-auto rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
+            ref={chartScrollerRef}
+            className="gh-chart-scroller mt-4 overflow-x-auto rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
             tabIndex={0}
             role="region"
             aria-label="Scrollable GitHub contribution graph"
@@ -393,17 +408,18 @@ export default function GitHubActivity() {
               </div>
             </div>
           </div>
+          <p className="gh-chart-hint m-only">Swipe sideways to see earlier months.</p>
         </div>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)]">
-        <div className="card p-6 sm:p-7">
+      <div className="gh-lists-grid grid gap-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,0.75fr)]">
+        <div className="gh-card card p-6 sm:p-7">
           <div className="flex items-center justify-between gap-4">
             <div>
               <p className="text-sm font-semibold tracking-[0.12em] uppercase text-[var(--color-heading)]">
                 Featured repositories
               </p>
-              <p className="mt-2 text-sm leading-7 text-[var(--color-muted)]">
+              <p className="gh-card-sub mt-2 text-sm leading-7 text-[var(--color-muted)]">
                 A selection of public projects and code I have worked on.
               </p>
             </div>
@@ -411,14 +427,14 @@ export default function GitHubActivity() {
           </div>
 
           {loading ? (
-            <div className="mt-6 grid gap-4 sm:grid-cols-2">
+            <div className="gh-skeleton-grid mt-6 grid gap-4 sm:grid-cols-2">
               {Array.from({ length: 4 }).map((_, i) => (
-                <div key={i} className="h-36 animate-pulse rounded-xl border border-[var(--color-line)] bg-[var(--color-surface-2)]/40" />
+                <div key={i} className="gh-repo-skeleton h-36 animate-pulse rounded-xl border border-[var(--color-line)] bg-[var(--color-surface-2)]/40" />
               ))}
             </div>
           ) : featuredRepos.length > 0 ? (
-            <div className="mt-6 grid gap-4 sm:grid-cols-2">
-              {featuredRepos.map((repo) => {
+            <div id="gh-featured-list" className="gh-repos-grid mt-6 grid gap-4 sm:grid-cols-2">
+              {featuredRepos.map((repo, index) => {
                 const tech = repoTech(repo);
                 return (
                   <a
@@ -426,31 +442,32 @@ export default function GitHubActivity() {
                     href={repo.html_url}
                     target="_blank"
                     rel="noreferrer noopener"
-                    className="group flex min-h-[160px] flex-col rounded-xl border border-[var(--color-line)] bg-[var(--color-surface-2)]/40 p-4 transition-all hover:-translate-y-0.5 hover:border-[var(--color-line-strong)] hover:bg-[var(--color-overlay-hover)]"
+                    data-mobile-hidden={index >= 3 && !showAllRepos ? 'true' : 'false'}
+                    className="gh-repo-card group flex min-h-[160px] flex-col rounded-xl border border-[var(--color-line)] bg-[var(--color-surface-2)]/40 p-4 transition-all hover:-translate-y-0.5 hover:border-[var(--color-line-strong)] hover:bg-[var(--color-overlay-hover)]"
                   >
                     <div className="flex items-start justify-between gap-3">
-                      <h3 className="font-display text-base font-semibold tracking-tight text-[var(--color-text)]">
+                      <h3 className="gh-repo-name font-display text-base font-semibold tracking-tight text-[var(--color-text)]">
                         {repo.name}
                       </h3>
                       <ArrowUpRight size={15} className="mt-0.5 shrink-0 text-[var(--color-faint)] transition-colors group-hover:text-[var(--color-text)]" />
                     </div>
-                    <p className="mt-2 line-clamp-2 text-sm leading-6 text-[var(--color-muted)]">
+                    <p className="gh-repo-desc mt-2 line-clamp-2 text-sm leading-6 text-[var(--color-muted)]">
                       {repo.description || 'No description provided.'}
                     </p>
-                    <div className="mt-auto pt-4">
+                    <div className="gh-repo-foot mt-auto pt-4">
                       {tech.length > 0 && (
-                        <div className="mb-3 flex flex-wrap gap-1.5">
+                        <div className="gh-repo-tech mb-3 flex flex-wrap gap-1.5">
                           {tech.map((item) => (
                             <span
                               key={item}
-                              className="rounded-full border border-[var(--color-line)] bg-[var(--color-surface)]/60 px-2.5 py-1 text-[11px] font-medium text-[var(--color-subtext)]"
+                              className="gh-tech-chip rounded-full border border-[var(--color-line)] bg-[var(--color-surface)]/60 px-2.5 py-1 text-[11px] font-medium text-[var(--color-subtext)]"
                             >
                               {item}
                             </span>
                           ))}
                         </div>
                       )}
-                      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-[var(--color-muted)]">
+                      <div className="gh-repo-stats flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-[var(--color-muted)]">
                         <span className="inline-flex items-center gap-1">
                           <Star size={13} aria-hidden="true" />
                           {repo.stargazers_count}
@@ -475,15 +492,28 @@ export default function GitHubActivity() {
               .
             </p>
           )}
+
+          {!loading && featuredRepos.length > 3 && (
+            <button
+              type="button"
+              className="gh-show-btn"
+              aria-expanded={showAllRepos}
+              aria-controls="gh-featured-list"
+              onClick={() => setShowAllRepos((v) => !v)}
+            >
+              <span>{showAllRepos ? 'Show fewer repositories' : `Show all ${featuredRepos.length} repositories`}</span>
+              <ChevronDown size={15} className={`gh-btn-chevron${showAllRepos ? ' rotate-180' : ''}`} aria-hidden="true" />
+            </button>
+          )}
         </div>
 
-        <div className="card p-6 sm:p-7">
+        <div className="gh-card card p-6 sm:p-7">
           <div className="flex items-center justify-between gap-4">
             <div>
               <p className="text-sm font-semibold tracking-[0.12em] uppercase text-[var(--color-heading)]">
                 Recent activity
               </p>
-              <p className="mt-2 text-sm leading-7 text-[var(--color-muted)]">
+              <p className="gh-card-sub mt-2 text-sm leading-7 text-[var(--color-muted)]">
                 Latest public GitHub activity.
               </p>
             </div>
@@ -491,36 +521,54 @@ export default function GitHubActivity() {
           </div>
 
           {loading ? (
-            <div className="mt-6 space-y-4">
+            <div className="gh-skeleton-activity mt-6 space-y-4">
               {Array.from({ length: 5 }).map((_, i) => (
                 <div key={i} className="h-12 animate-pulse rounded-lg bg-[var(--color-surface-2)]/60" />
               ))}
             </div>
           ) : recentActivity.length > 0 ? (
-            <ul className="mt-6 divide-y divide-[var(--color-line)]">
-              {recentActivity.map((item) => (
-                <li key={item.id} className="py-3 first:pt-0 last:pb-0">
-                  <a
-                    href={item.url}
-                    target="_blank"
-                    rel="noreferrer noopener"
-                    className="group block rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
+            <>
+              <ul id="gh-recent-list" className="gh-activity-list mt-6 divide-y divide-[var(--color-line)]">
+                {recentActivity.map((item, index) => (
+                  <li
+                    key={item.id}
+                    data-mobile-hidden={index >= 3 && !showAllActivity ? 'true' : 'false'}
+                    className="gh-activity-item py-3 first:pt-0 last:pb-0"
                   >
-                    <p className="text-sm leading-6 text-[var(--color-text)]">
-                      <span className="text-[var(--color-muted)]">{item.action}</span>{' '}
-                      <span className="font-medium text-[var(--color-text)] group-hover:underline underline-offset-4">
-                        {item.target}
-                      </span>
-                    </p>
-                    <p className="mt-1 text-xs text-[var(--color-faint)]">
-                      <span>{item.when}</span>
-                      {item.date && <span className="mx-1.5">·</span>}
-                      {item.date && <span>{item.date}</span>}
-                    </p>
-                  </a>
-                </li>
-              ))}
-            </ul>
+                    <a
+                      href={item.url}
+                      target="_blank"
+                      rel="noreferrer noopener"
+                      className="gh-activity-link group block rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
+                    >
+                      <p className="text-sm leading-6 text-[var(--color-text)]">
+                        <span className="text-[var(--color-muted)]">{item.action}</span>{' '}
+                        <span className="font-medium text-[var(--color-text)] group-hover:underline underline-offset-4">
+                          {item.target}
+                        </span>
+                      </p>
+                      <p className="mt-1 text-xs text-[var(--color-faint)]">
+                        <span>{item.when}</span>
+                        {item.date && <span className="mx-1.5">·</span>}
+                        {item.date && <span>{item.date}</span>}
+                      </p>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+              {recentActivity.length > 3 && (
+                <button
+                  type="button"
+                  className="gh-show-btn"
+                  aria-expanded={showAllActivity}
+                  aria-controls="gh-recent-list"
+                  onClick={() => setShowAllActivity((v) => !v)}
+                >
+                  <span>{showAllActivity ? 'Show less activity' : 'Show all recent activity'}</span>
+                  <ChevronDown size={15} className={`gh-btn-chevron${showAllActivity ? ' rotate-180' : ''}`} aria-hidden="true" />
+                </button>
+              )}
+            </>
           ) : (
             <p className="mt-6 text-sm leading-7 text-[var(--color-muted)]">
               No recent public activity to show.{' '}

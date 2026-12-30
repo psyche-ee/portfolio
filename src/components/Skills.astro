@@ -1,4 +1,6 @@
 ---
+import { ChevronDown } from 'lucide-react';
+
 const groups = [
   {
     title: 'Programming Languages',
@@ -26,7 +28,7 @@ const groups = [
   },
   {
     title: 'Cloud & Services',
-    items: ['Firebase', 'Cloudinary', 'Supabase', 'Vercel'],
+    items: ['Firebase', 'Cloudinary', 'Supabase', 'Vercel', 'Render'],
   },
 ];
 ---
@@ -35,14 +37,14 @@ const groups = [
   <div class="section-heading reveal">
     <p class="section-label">Skills</p>
     <h2 class="section-title">Technical skills & tools</h2>
-    <p class="mt-4 text-base leading-8 text-[var(--color-muted)]">
+    <p class="section-intro mt-4 text-base leading-8 text-[var(--color-muted)]">
       A practical toolkit I've built through coursework, freelance work, and hands-on academic,
       personal, and collaborative projects. I'm always learning and open to picking up new
       technologies.
     </p>
   </div>
 
-  <div class="divide-y divide-[var(--color-line)] border-y border-[var(--color-line)]">
+  <div class="m-hide divide-y divide-[var(--color-line)] border-y border-[var(--color-line)]">
     {groups.map((group, index) => (
       <div class={`reveal reveal--${(index % 3) + 1} py-5 sm:py-6`}>
         <h3 class="font-display text-base font-semibold tracking-tight text-[var(--color-text)] sm:text-[17px]">
@@ -61,4 +63,33 @@ const groups = [
       </div>
     ))}
   </div>
+
+  <div class="m-only skills-mobile">
+    {groups.map((group, index) => (
+      <details class="m-details skill-details" open={index < 4}>
+        <summary>
+          <span>{group.title}</span>
+          <span class="m-summary-meta">
+            <span class="m-count">{group.items.length}</span>
+            <ChevronDown size={16} className="m-chevron" aria-hidden="true" />
+          </span>
+        </summary>
+        <div class="m-details-body">
+          <ul class="m-chip-list">
+            {group.items.map((item) => <li class="m-chip skill-chip">{item}</li>)}
+          </ul>
+        </div>
+      </details>
+    ))}
+  </div>
 </section>
+
+<style>
+  @media (max-width: 767px) {
+    .skill-chip {
+      padding: 4px 10px;
+      font-size: 12.5px;
+      color: var(--color-text);
+    }
+  }
+</style>

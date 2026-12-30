@@ -1,46 +1,58 @@
 ---
-import { Code2, Globe, Mail, MapPin, Phone } from 'lucide-react';
+import { ArrowUpRight, ChevronRight, Code2, Globe, Mail, MapPin, Phone } from 'lucide-react';
+import { GitHubIcon, LinkedInIcon } from './BrandIcons';
 
 const contacts = [
   {
     label: 'Email',
     value: 'edwardobeld@gmail.com',
+    shortValue: 'edwardobeld@gmail.com',
     href: 'mailto:edwardobeld@gmail.com',
     icon: Mail,
+    brand: null,
   },
   {
     label: 'Phone',
     value: '+63 9956243736',
+    shortValue: '+63 9956243736',
     href: 'tel:+639956243736',
     icon: Phone,
+    brand: null,
   },
   {
     label: 'GitHub',
     value: 'https://github.com/psyche-ee',
+    shortValue: 'github.com/psyche-ee',
     href: 'https://github.com/psyche-ee',
     icon: Code2,
+    brand: 'github',
   },
   {
     label: 'LinkedIn',
     value: 'www.linkedin.com/in/belda-eduardo-jr-d-911807365',
+    shortValue: '/in/belda-eduardo-jr-d-911807365',
     href: 'https://www.linkedin.com/in/belda-eduardo-jr-d-911807365',
     icon: Globe,
+    brand: 'linkedin',
   },
 ];
 ---
 
 <section id="contact" class="section-wrap py-20 sm:py-24">
-  <div class="grid gap-10 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-16">
+  <div class="contact-grid grid gap-10 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-16">
     <div class="reveal">
       <p class="section-label">Contact</p>
       <h2 class="section-title">Let's work together.</h2>
-      <p class="mt-5 max-w-xl text-base leading-8 text-[var(--color-muted)]">
+      <p class="m-hide mt-5 max-w-xl text-base leading-8 text-[var(--color-muted)]">
         I'm actively looking for IT internship/OJT opportunities where I can contribute to
         real projects, support the team, and keep learning. If you're looking for a motivated
         BSIT student with hands-on development experience, I'd be glad to connect.
       </p>
+      <p class="m-only contact-intro">
+        Open to IT internship/OJT opportunities. Reach out through email, phone, GitHub, or LinkedIn — I'd be glad to connect.
+      </p>
 
-      <div class="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3 text-sm text-[var(--color-muted)]">
+      <div class="contact-meta mt-8 flex flex-wrap items-center gap-x-5 gap-y-3 text-sm text-[var(--color-muted)]">
         <span class="inline-flex items-center gap-2">
           <MapPin size={16} className="text-[var(--color-accent)]" />
           <span>Cebu, Philippines</span>
@@ -49,36 +61,47 @@ const contacts = [
           href="https://github.com/psyche-ee"
           target="_blank"
           rel="noreferrer noopener"
-          class="inline-flex items-center gap-2 font-medium text-[var(--color-accent)] transition-colors hover:text-[var(--color-accent-hover)]"
+          class="m-hide inline-flex items-center gap-2 font-medium text-[var(--color-accent)] transition-colors hover:text-[var(--color-accent-hover)]"
         >
           github.com/psyche-ee
         </a>
       </div>
     </div>
 
-    <div class="card hover-lift reveal reveal--1 p-6 sm:p-7">
-      <p class="text-sm font-semibold tracking-[0.12em] uppercase text-[var(--color-heading)]">
+    <div class="contact-card card hover-lift reveal reveal--1 p-6 sm:p-7">
+      <p class="contact-heading m-hide text-sm font-semibold tracking-[0.12em] uppercase text-[var(--color-heading)]">
         Contact details
       </p>
-      <div class="mt-5 space-y-3">
+      <div class="contact-list mt-5 space-y-3">
         {contacts.map((item) => {
           const Icon = item.icon;
+          const isExternal = item.href.startsWith('https://');
           return (
             <a
               href={item.href}
-              class="group flex items-center gap-4 rounded-xl px-3 py-3 transition-colors hover:bg-[var(--color-overlay-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
+              target={isExternal ? '_blank' : undefined}
+              rel={isExternal ? 'noreferrer noopener' : undefined}
+              class="contact-row group flex items-center gap-4 rounded-xl px-3 py-3 transition-colors hover:bg-[var(--color-overlay-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
             >
-              <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[var(--color-accent-soft)] text-[var(--color-accent)]" aria-hidden="true">
-                <Icon size={18} />
+              <span class="contact-well inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[var(--color-accent-soft)] text-[var(--color-accent)]" aria-hidden="true">
+                <Icon size={18} className="m-hide" />
+                {item.brand === 'github' && <GitHubIcon size={17} className="m-only" />}
+                {item.brand === 'linkedin' && <LinkedInIcon size={16} className="m-only" />}
               </span>
               <span class="min-w-0">
-                <span class="block text-xs font-semibold tracking-[0.12em] uppercase text-[var(--color-muted)]">
+                <span class="contact-label block text-xs font-semibold tracking-[0.12em] uppercase text-[var(--color-muted)]">
                   {item.label}
                 </span>
-                <span class="mt-1 block [overflow-wrap:anywhere] text-sm font-medium text-[var(--color-text)]">
-                  {item.value}
+                <span class="contact-value mt-1 block [overflow-wrap:anywhere] text-sm font-medium text-[var(--color-text)]">
+                  <span class="m-hide">{item.value}</span>
+                  <span class="m-only-inline">{item.shortValue}</span>
                 </span>
               </span>
+              {isExternal ? (
+                <ArrowUpRight size={16} className="contact-trailing m-only" aria-hidden="true" />
+              ) : (
+                <ChevronRight size={16} className="contact-trailing m-only" aria-hidden="true" />
+              )}
             </a>
           );
         })}
@@ -86,3 +109,66 @@ const contacts = [
     </div>
   </div>
 </section>
+
+<style>
+  @media (max-width: 767px) {
+    .contact-grid {
+      gap: 16px;
+    }
+
+    .contact-intro {
+      margin-top: 10px;
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: var(--color-muted);
+    }
+
+    .contact-meta {
+      margin-top: 12px;
+      font-size: 12.5px;
+    }
+
+    .contact-card {
+      padding: 6px 12px;
+    }
+
+    .contact-list {
+      margin-top: 0;
+    }
+
+    .contact-list > .contact-row + .contact-row {
+      margin-top: 0;
+      border-top: 1px solid var(--color-line);
+    }
+
+    .contact-row {
+      min-height: 58px;
+      gap: 12px;
+      border-radius: 0;
+      padding: 8px 4px;
+    }
+
+    .contact-well {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+    }
+
+    .contact-label {
+      font-size: 10.5px;
+      letter-spacing: 0.1em;
+    }
+
+    .contact-value {
+      margin-top: 2px;
+      font-size: 13px;
+      line-height: 1.35;
+    }
+
+    .contact-trailing {
+      margin-left: auto;
+      flex-shrink: 0;
+      color: var(--color-muted);
+    }
+  }
+</style>
