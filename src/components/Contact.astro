@@ -84,7 +84,7 @@ const contacts = [
               class="contact-row group flex items-center gap-4 rounded-xl px-3 py-3 transition-colors hover:bg-[var(--color-overlay-hover)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
             >
               <span class="contact-well inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[var(--color-accent-soft)] text-[var(--color-accent)]" aria-hidden="true">
-                <Icon size={18} className="m-hide" />
+                <Icon size={18} className={item.brand ? 'm-hide' : undefined} />
                 {item.brand === 'github' && <GitHubIcon size={17} className="m-only" />}
                 {item.brand === 'linkedin' && <LinkedInIcon size={16} className="m-only" />}
               </span>
